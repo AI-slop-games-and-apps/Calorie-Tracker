@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=CalorieLink
+GenericName=Calorie & Protein Tracker
+Comment=Track daily calories, protein, South Indian meals, and fast food intake
+Exec=calorielink
+Icon=calorielink
+Terminal=false
+Categories=Utility;
+StartupNotify=true
+StartupWMClass=calorielink

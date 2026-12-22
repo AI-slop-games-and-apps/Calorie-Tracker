@@ -1,0 +1,34 @@
+Source: calorielink
+Section: utils
+Priority: optional
+Maintainer: CalorieLink Maintainers <maintainers@calorielink.org>
+Build-Depends:
+ debhelper-compat (= 13),
+ cmake (>= 3.21),
+ ninja-build,
+ pkgconf,
+ qt6-base-dev,
+ qt6-declarative-dev
+Standards-Version: 4.6.2
+Rules-Requires-Root: no
+
+Package: calorielink
+Architecture: any
+Depends:
+ ${shlibs:Depends},
+ ${misc:Depends},
+ libqt6core6t64 | libqt6core6,
+ libqt6gui6t64 | libqt6gui6,
+ libqt6qml6,
+ libqt6quick6,
+ libqt6quickcontrols2-6,
+ qml6-module-qtquick,
+ qml6-module-qtquick-controls,
+ qml6-module-qtquick-effects,
+ qml6-module-qtquick-layouts,
+ qml6-module-qtquick-templates,
+ qml6-module-qtquick-window
+Description: Daily calorie and protein tracker with South Indian & fast food catalog
+ CalorieLink tracks daily calories and protein goals with concentric progress
+ rings, quick logging for South Indian dishes, KFC/fast food, and drinks, plus
+ a monthly history calendar view.
