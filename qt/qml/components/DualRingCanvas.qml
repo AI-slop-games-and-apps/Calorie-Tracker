@@ -8,15 +8,33 @@ Item {
     property color calorieColor: "#2563EB"
     property color proteinColor: "#0D9488"
     property color trackColor: "#E2E8F0"
+    property color calorieTrackColor: trackColor
+    property color proteinTrackColor: trackColor
     property real outerStrokeWidth: 8
     property real innerStrokeWidth: 6
     property real ringGap: 4
+    property bool animateChanges: true
 
-    onCalorieRatioChanged: canvas.requestPaint()
-    onProteinRatioChanged: canvas.requestPaint()
+    property real animatedCalorieRatio: calorieRatio
+    property real animatedProteinRatio: proteinRatio
+
+    Behavior on animatedCalorieRatio {
+        enabled: root.animateChanges
+        NumberAnimation { duration: 280; easing.type: Easing.OutCubic }
+    }
+
+    Behavior on animatedProteinRatio {
+        enabled: root.animateChanges
+        NumberAnimation { duration: 280; easing.type: Easing.OutCubic }
+    }
+
+    onAnimatedCalorieRatioChanged: canvas.requestPaint()
+    onAnimatedProteinRatioChanged: canvas.requestPaint()
     onCalorieColorChanged: canvas.requestPaint()
     onProteinColorChanged: canvas.requestPaint()
     onTrackColorChanged: canvas.requestPaint()
+    onCalorieTrackColorChanged: canvas.requestPaint()
+    onProteinTrackColorChanged: canvas.requestPaint()
     onOuterStrokeWidthChanged: canvas.requestPaint()
     onInnerStrokeWidthChanged: canvas.requestPaint()
     onRingGapChanged: canvas.requestPaint()
@@ -56,13 +74,13 @@ Item {
             // Outer track (Calories)
             ctx.beginPath();
             ctx.arc(cx, cy, outerR, 0, Math.PI * 2, false);
-            ctx.strokeStyle = root.trackColor;
+            ctx.strokeStyle = root.calorieTrackColor;
             ctx.lineWidth = root.outerStrokeWidth;
             ctx.lineCap = "round";
             ctx.stroke();
 
             // Outer arc (Calories)
-            var clampedCal = Math.max(0.0, Math.min(1.0, root.calorieRatio));
+            var clampedCal = Math.max(0.0, Math.min(1.0, root.animatedCalorieRatio));
             if (clampedCal > 0.001) {
                 ctx.beginPath();
                 ctx.arc(cx, cy, outerR, startAngle, startAngle + (Math.PI * 2 * clampedCal), false);
@@ -72,16 +90,16 @@ Item {
                 ctx.stroke();
             }
 
-            // Inner track (Protein)
+            // Inner track & arc (Protein)
             if (innerR > root.innerStrokeWidth * 0.6) {
                 ctx.beginPath();
                 ctx.arc(cx, cy, innerR, 0, Math.PI * 2, false);
-                ctx.strokeStyle = root.trackColor;
+                ctx.strokeStyle = root.proteinTrackColor;
                 ctx.lineWidth = root.innerStrokeWidth;
                 ctx.lineCap = "round";
                 ctx.stroke();
 
-                var clampedPro = Math.max(0.0, Math.min(1.0, root.proteinRatio));
+                var clampedPro = Math.max(0.0, Math.min(1.0, root.animatedProteinRatio));
                 if (clampedPro > 0.001) {
                     ctx.beginPath();
                     ctx.arc(cx, cy, innerR, startAngle, startAngle + (Math.PI * 2 * clampedPro), false);

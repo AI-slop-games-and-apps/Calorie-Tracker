@@ -283,6 +283,12 @@ QColor ThemeManager::onAccentColor() const {
     return contrastRatio(a, lightText) >= contrastRatio(a, darkText) ? lightText : darkText;
 }
 
+QColor ThemeManager::calorieTrackColor() const {
+    QColor c = accentColor();
+    c.setAlphaF(effectiveDarkMode() ? 0.18f : 0.14f);
+    return c;
+}
+
 QColor ThemeManager::proteinColor() const {
     const bool dark = effectiveDarkMode();
     const bool isGreenOrTeal = (m_accentId == QLatin1String("teal") || m_accentId == QLatin1String("sage"));
@@ -292,8 +298,32 @@ QColor ThemeManager::proteinColor() const {
     return dark ? QColor(QStringLiteral("#34D399")) : QColor(QStringLiteral("#0D9488"));
 }
 
+QColor ThemeManager::proteinTrackColor() const {
+    QColor c = proteinColor();
+    c.setAlphaF(effectiveDarkMode() ? 0.18f : 0.14f);
+    return c;
+}
+
+QColor ThemeManager::carbsBarColor() const {
+    return effectiveDarkMode() ? QColor(QStringLiteral("#F59E0B")) : QColor(QStringLiteral("#D97706"));
+}
+
+QColor ThemeManager::fatBarColor() const {
+    return effectiveDarkMode() ? QColor(QStringLiteral("#FB7185")) : QColor(QStringLiteral("#E11D48"));
+}
+
+QColor ThemeManager::successColor() const {
+    return effectiveDarkMode() ? QColor(QStringLiteral("#4ADE80")) : QColor(QStringLiteral("#16A34A"));
+}
+
 QColor ThemeManager::dangerColor() const {
     return effectiveDarkMode() ? QColor(QStringLiteral("#F87171")) : QColor(QStringLiteral("#DC2626"));
+}
+
+QColor ThemeManager::dangerTonalColor() const {
+    QColor c = dangerColor();
+    c.setAlphaF(effectiveDarkMode() ? 0.18f : 0.10f);
+    return c;
 }
 
 QColor ThemeManager::canvasColor() const {

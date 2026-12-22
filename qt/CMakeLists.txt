@@ -34,6 +34,11 @@ qt_add_qml_module(calorielink
         qml/Main.qml
         qml/components/AppIcon.qml
         qml/components/DualRingCanvas.qml
+        qml/components/OverviewSection.qml
+        qml/components/AddCalorieSection.qml
+        qml/components/DailyLogSection.qml
+        qml/components/HistorySection.qml
+        qml/components/SettingsModal.qml
 )
 
 target_link_libraries(calorielink PRIVATE

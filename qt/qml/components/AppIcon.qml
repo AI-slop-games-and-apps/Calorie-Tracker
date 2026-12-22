@@ -71,7 +71,6 @@ Item {
                 ctx.lineTo(14.5, 19.5);
                 ctx.stroke();
             } else if (n === "history") {
-                // Rounded calendar outline (portable Canvas path primitives)
                 var rx = 3.5, ry = 5.0, rw = 17.0, rh = 15.5, rr = 2.5;
                 ctx.beginPath();
                 ctx.moveTo(rx + rr, ry);
@@ -86,7 +85,6 @@ Item {
                 ctx.closePath();
                 ctx.stroke();
 
-                // Top rings
                 ctx.beginPath();
                 ctx.moveTo(8, 3);
                 ctx.lineTo(8, 6.5);
@@ -96,7 +94,6 @@ Item {
                 ctx.lineTo(20.5, 10);
                 ctx.stroke();
 
-                // Date dots
                 var dots = [[8, 13.8], [12, 13.8], [16, 13.8], [8, 17.2], [12, 17.2]];
                 for (var i = 0; i < dots.length; ++i) {
                     ctx.beginPath();
@@ -104,7 +101,6 @@ Item {
                     ctx.fill();
                 }
             } else if (n === "settings") {
-                // Outer gear ring (8 teeth)
                 ctx.beginPath();
                 var teeth = 8;
                 var outerR = 9.5;
@@ -126,7 +122,6 @@ Item {
                 ctx.closePath();
                 ctx.stroke();
 
-                // Center hole
                 ctx.beginPath();
                 ctx.arc(12, 12, 3.0, 0, Math.PI * 2, false);
                 ctx.stroke();
@@ -148,8 +143,28 @@ Item {
                     ctx.lineTo(12 + 9.6 * Math.cos(ang), 12 + 9.6 * Math.sin(ang));
                     ctx.stroke();
                 }
+            } else if (n === "monitor") {
+                var mx = 3.0, my = 4.0, mw = 18.0, mh = 12.0, mr = 2.0;
+                ctx.beginPath();
+                ctx.moveTo(mx + mr, my);
+                ctx.lineTo(mx + mw - mr, my);
+                ctx.quadraticCurveTo(mx + mw, my, mx + mw, my + mr);
+                ctx.lineTo(mx + mw, my + mh - mr);
+                ctx.quadraticCurveTo(mx + mw, my + mh, mx + mw - mr, my + mh);
+                ctx.lineTo(mx + mr, my + mh);
+                ctx.quadraticCurveTo(mx, my + mh, mx, my + mh - mr);
+                ctx.lineTo(mx, my + mr);
+                ctx.quadraticCurveTo(mx, my, mx + mr, my);
+                ctx.closePath();
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.moveTo(12, 16);
+                ctx.lineTo(12, 20);
+                ctx.moveTo(8, 20);
+                ctx.lineTo(16, 20);
+                ctx.stroke();
             } else if (n === "demo" || n === "demo-off") {
-                // Conical flask
                 ctx.beginPath();
                 ctx.moveTo(9, 3.5);
                 ctx.lineTo(15, 3.5);
@@ -163,7 +178,6 @@ Item {
                 ctx.lineTo(14, 3.5);
                 ctx.stroke();
 
-                // Liquid line
                 ctx.beginPath();
                 ctx.moveTo(7.4, 14.5);
                 ctx.lineTo(16.6, 14.5);
@@ -223,6 +237,49 @@ Item {
                 ctx.lineTo(12, 19);
                 ctx.moveTo(5, 12);
                 ctx.lineTo(19, 12);
+                ctx.stroke();
+            } else if (n === "minus") {
+                ctx.beginPath();
+                ctx.moveTo(5.5, 12);
+                ctx.lineTo(18.5, 12);
+                ctx.stroke();
+            } else if (n === "check") {
+                ctx.beginPath();
+                ctx.moveTo(4.5, 12.5);
+                ctx.lineTo(9.5, 17.5);
+                ctx.lineTo(19.5, 6.5);
+                ctx.stroke();
+            } else if (n === "search") {
+                ctx.beginPath();
+                ctx.arc(10.8, 10.8, 6.2, 0, Math.PI * 2, false);
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.moveTo(15.4, 15.4);
+                ctx.lineTo(20, 20);
+                ctx.stroke();
+            } else if (n === "sliders") {
+                ctx.beginPath();
+                ctx.moveTo(4, 7);
+                ctx.lineTo(20, 7);
+                ctx.moveTo(4, 12);
+                ctx.lineTo(20, 12);
+                ctx.moveTo(4, 17);
+                ctx.lineTo(20, 17);
+                ctx.stroke();
+
+                var knobs = [[9, 7], [15, 12], [11, 17]];
+                for (var k = 0; k < knobs.length; ++k) {
+                    ctx.beginPath();
+                    ctx.arc(knobs[k][0], knobs[k][1], 1.7, 0, Math.PI * 2, false);
+                    ctx.fill();
+                }
+            } else if (n === "arrow-up-right") {
+                ctx.beginPath();
+                ctx.moveTo(7, 17);
+                ctx.lineTo(17, 7);
+                ctx.moveTo(9, 7);
+                ctx.lineTo(17, 7);
+                ctx.lineTo(17, 15);
                 ctx.stroke();
             } else if (n === "pie") {
                 ctx.beginPath();

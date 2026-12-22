@@ -2,9 +2,9 @@
 
 #include <QColor>
 #include <QEvent>
+#include <QJSEngine>
 #include <QObject>
 #include <QQmlEngine>
-#include <QJSEngine>
 #include <QString>
 #include <QtQml/qqmlregistration.h>
 
@@ -25,8 +25,14 @@ class ThemeManager : public QObject {
     Q_PROPERTY(QColor accentBorderColor READ accentBorderColor NOTIFY themeChanged)
     Q_PROPERTY(QColor onAccentColor READ onAccentColor NOTIFY themeChanged)
 
+    Q_PROPERTY(QColor calorieTrackColor READ calorieTrackColor NOTIFY themeChanged)
     Q_PROPERTY(QColor proteinColor READ proteinColor NOTIFY themeChanged)
+    Q_PROPERTY(QColor proteinTrackColor READ proteinTrackColor NOTIFY themeChanged)
+    Q_PROPERTY(QColor carbsBarColor READ carbsBarColor NOTIFY themeChanged)
+    Q_PROPERTY(QColor fatBarColor READ fatBarColor NOTIFY themeChanged)
+    Q_PROPERTY(QColor successColor READ successColor NOTIFY themeChanged)
     Q_PROPERTY(QColor dangerColor READ dangerColor NOTIFY themeChanged)
+    Q_PROPERTY(QColor dangerTonalColor READ dangerTonalColor NOTIFY themeChanged)
 
     Q_PROPERTY(QColor canvasColor READ canvasColor NOTIFY themeChanged)
     Q_PROPERTY(QColor surfaceColor READ surfaceColor NOTIFY themeChanged)
@@ -66,8 +72,14 @@ public:
     QColor accentBorderColor() const;
     QColor onAccentColor() const;
 
+    QColor calorieTrackColor() const;
     QColor proteinColor() const;
+    QColor proteinTrackColor() const;
+    QColor carbsBarColor() const;
+    QColor fatBarColor() const;
+    QColor successColor() const;
     QColor dangerColor() const;
+    QColor dangerTonalColor() const;
 
     QColor canvasColor() const;
     QColor surfaceColor() const;
