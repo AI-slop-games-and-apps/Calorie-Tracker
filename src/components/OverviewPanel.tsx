@@ -163,7 +163,10 @@ export const OverviewPanel: React.FC<OverviewPanelProps> = ({
           <div className="grid grid-cols-2 gap-4 pt-3 border-t border-[var(--fl-border)]">
             <div>
               <div className="flex items-baseline justify-between text-xs mb-1">
-                <span className="text-[var(--fl-text-secondary)]">Carbohydrates</span>
+                <span className="text-[var(--fl-text-secondary)]">
+                  <span className="sm:hidden">Carb</span>
+                  <span className="hidden sm:inline">Carbohydrates</span>
+                </span>
                 <span className="font-num text-[var(--fl-text-primary)] font-medium">
                   {Math.round(totals.carbs)}g / {goals.carbsGoal}g
                 </span>

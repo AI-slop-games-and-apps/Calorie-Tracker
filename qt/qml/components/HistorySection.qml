@@ -267,7 +267,7 @@ ColumnLayout {
                 GridLayout {
                     Layout.fillWidth: true
                     columns: 7
-                    columnSpacing: root.compact ? 4 : 6
+                    columnSpacing: root.compact ? 2 : 6
 
                     Repeater {
                         model: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
@@ -283,64 +283,72 @@ ColumnLayout {
                     }
                 }
 
-                // Calendar Day Cells (Circular Graph on top, Date at bottom)
+                // Calendar Day Cells (Borderless Circular Graph on top, Date at bottom)
                 GridLayout {
                     Layout.fillWidth: true
                     columns: 7
-                    columnSpacing: root.compact ? 4 : 6
-                    rowSpacing: root.compact ? 4 : 6
+                    columnSpacing: root.compact ? 2 : 6
+                    rowSpacing: root.compact ? 8 : 10
 
                     Repeater {
                         model: root.cells
 
-                        delegate: Rectangle {
+                        delegate: Item {
                             required property var modelData
                             readonly property bool isSelected: root.inspectedDateKey === modelData.dateKey
                             Layout.fillWidth: true
                             implicitHeight: root.compact ? 64 : 78
-                            radius: 11
                             opacity: modelData.inCurrentMonth ? 1.0 : 0.36
-                            color: isSelected
-                                   ? ThemeManager.accentTonalColor
-                                   : (cellArea.containsMouse ? ThemeManager.surfaceMutedColor : ThemeManager.surfaceSubtleColor)
-                            border.color: isSelected
-                                          ? ThemeManager.accentColor
-                                          : (modelData.isToday ? ThemeManager.accentBorderColor : ThemeManager.borderColor)
-                            border.width: isSelected ? 1.5 : 1
 
                             ColumnLayout {
                                 anchors.fill: parent
-                                anchors.margins: root.compact ? 3 : 5
-                                spacing: 2
+                                spacing: 3
 
                                 Item {
+                                    id: ringSlot
                                     Layout.fillWidth: true
                                     Layout.fillHeight: true
 
-                                    DualRingCanvas {
+                                    // Circular selection/hover highlight (no rectangle box)
+                                    Rectangle {
+                                        readonly property real haloSize: Math.min(ringSlot.width, ringSlot.height, root.compact ? 46 : 56)
                                         anchors.centerIn: parent
-                                        width: Math.min(parent.width, parent.height, root.compact ? 34 : 46)
-                                        height: width
-                                        animateChanges: false
-                                        calorieRatio: modelData.calorieRatio
-                                        proteinRatio: modelData.proteinRatio
-                                        calorieColor: modelData.overCalories ? ThemeManager.dangerColor : ThemeManager.accentColor
-                                        proteinColor: ThemeManager.proteinColor
-                                        calorieTrackColor: ThemeManager.calorieTrackColor
-                                        proteinTrackColor: ThemeManager.proteinTrackColor
-                                        outerStrokeWidth: root.compact ? 3.5 : 4.2
-                                        innerStrokeWidth: root.compact ? 2.8 : 3.4
-                                        ringGap: root.compact ? 1.6 : 2.2
+                                        width: haloSize
+                                        height: haloSize
+                                        radius: haloSize / 2
+                                        color: isSelected
+                                               ? ThemeManager.accentTonalColor
+                                               : (cellArea.containsMouse ? ThemeManager.surfaceSubtleColor : "transparent")
+
+                                        DualRingCanvas {
+                                            anchors.centerIn: parent
+                                            width: Math.max(18, parent.width - 4)
+                                            height: width
+                                            animateChanges: false
+                                            calorieRatio: modelData.calorieRatio
+                                            proteinRatio: modelData.proteinRatio
+                                            calorieColor: modelData.overCalories ? ThemeManager.dangerColor : ThemeManager.accentColor
+                                            proteinColor: ThemeManager.proteinColor
+                                            calorieTrackColor: ThemeManager.calorieTrackColor
+                                            proteinTrackColor: ThemeManager.proteinTrackColor
+                                            outerStrokeWidth: root.compact ? 3.8 : 4.5
+                                            innerStrokeWidth: root.compact ? 3.0 : 3.6
+                                            ringGap: root.compact ? 1.8 : 2.4
+                                        }
                                     }
                                 }
 
-                                // Date number anchored cleanly at bottom with Today badge
+                                // Date number anchored cleanly at bottom with Today / Selected pill
                                 Rectangle {
                                     Layout.alignment: Qt.AlignHCenter
-                                    implicitWidth: modelData.isToday ? 22 : dayNumTxt.implicitWidth + 4
-                                    implicitHeight: 16
-                                    radius: 8
-                                    color: modelData.isToday ? ThemeManager.accentColor : "transparent"
+                                    implicitWidth: (modelData.isToday || isSelected) ? Math.max(22, dayNumTxt.implicitWidth + 10) : dayNumTxt.implicitWidth + 4
+                                    implicitHeight: 17
+                                    radius: 8.5
+                                    color: modelData.isToday
+                                           ? ThemeManager.accentColor
+                                           : (isSelected ? ThemeManager.accentTonalColor : "transparent")
+                                    border.color: (!modelData.isToday && isSelected) ? ThemeManager.accentColor : "transparent"
+                                    border.width: (!modelData.isToday && isSelected) ? 1 : 0
 
                                     Text {
                                         id: dayNumTxt

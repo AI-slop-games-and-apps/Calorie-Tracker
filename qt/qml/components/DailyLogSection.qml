@@ -89,10 +89,10 @@ Rectangle {
                     }
                 }
 
-                // Meal filter chips
-                Flow {
+                // Meal filter chips (single clean row, zero overflow/wrapping)
+                RowLayout {
                     Layout.fillWidth: true
-                    spacing: 6
+                    spacing: root.compact ? 4 : 6
 
                     Repeater {
                         model: [
@@ -106,8 +106,9 @@ Rectangle {
                         delegate: Rectangle {
                             required property var modelData
                             readonly property bool selected: root.mealFilter === modelData.id
+                            Layout.fillWidth: root.compact
                             implicitHeight: 30
-                            implicitWidth: chipTxt.implicitWidth + 20
+                            implicitWidth: chipTxt.implicitWidth + (root.compact ? 10 : 20)
                             radius: 8
                             color: selected ? ThemeManager.accentTonalColor : ThemeManager.surfaceSubtleColor
                             border.color: selected ? ThemeManager.accentBorderColor : ThemeManager.borderColor
@@ -116,8 +117,8 @@ Rectangle {
                             Text {
                                 id: chipTxt
                                 anchors.centerIn: parent
-                                text: modelData.label
-                                font.pixelSize: 11
+                                text: (modelData.id === "all" && root.compact) ? "All" : modelData.label
+                                font.pixelSize: root.compact ? 10 : 11
                                 font.weight: selected ? Font.DemiBold : Font.Medium
                                 color: selected ? ThemeManager.accentColor : ThemeManager.textSecondaryColor
                             }
@@ -128,6 +129,11 @@ Rectangle {
                                 onClicked: root.mealFilter = modelData.id
                             }
                         }
+                    }
+
+                    Item {
+                        visible: !root.compact
+                        Layout.fillWidth: true
                     }
                 }
             }

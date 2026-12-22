@@ -36,6 +36,7 @@ import {
   formatDateKey,
   formatReadableDate,
   getEntriesForDate,
+  parseDateKey,
   shiftDateKey,
 } from './utils/nutrition';
 import { OverviewPanel } from './components/OverviewPanel';
@@ -200,17 +201,19 @@ export default function App() {
   };
 
   const dateLabel = formatReadableDate(selectedDateKey, todayKey);
+  const selectedDayNumber = parseDateKey(selectedDateKey).getDate();
+  const isTodaySelected = selectedDateKey === todayKey;
 
   return (
     <div className="min-h-screen flex flex-col bg-[var(--fl-canvas)] text-[var(--fl-text-primary)]">
-      {/* Top App Bar — 3-Zone Contract on Desktop, Compact 52px on Mobile */}
+      {/* Top App Bar — 3-Zone Contract on Desktop, Compact Mobile Bar with Inline Date Stepper */}
       <header className="sticky top-0 z-30 border-b border-[var(--fl-border)] bg-[var(--fl-surface)]/92 backdrop-blur-md">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-3 sm:gap-8">
+        <div className="max-w-6xl mx-auto px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-8">
           {/* Zone 1: Brand Wordmark */}
           <button
             type="button"
             onClick={() => setPrimaryView('home')}
-            className="inline-flex items-center gap-2.5 text-base sm:text-lg font-bold tracking-tight text-[var(--fl-text-primary)] whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-2 sm:gap-2.5 text-[15px] sm:text-lg font-bold tracking-tight text-[var(--fl-text-primary)] whitespace-nowrap shrink-0 min-w-0"
           >
             <svg
               width="24"
@@ -244,8 +247,50 @@ export default function App() {
                 transform="rotate(-90 32 32)"
               />
             </svg>
-            CalorieLink
+            <span className={showHeaderDemoButton ? 'hidden min-[410px]:inline' : 'inline'}>
+              CalorieLink
+            </span>
           </button>
+
+          {/* Compact Mobile Date Stepper in Top Bar (small screens on Home) */}
+          {primaryView === 'home' && (
+            <div
+              className="flex sm:hidden items-center rounded-xl border border-[var(--fl-border)] bg-[var(--fl-surface-subtle)] p-0.5 shrink-0"
+              aria-label={`Selected date ${dateLabel} (${selectedDateKey})`}
+            >
+              <button
+                type="button"
+                onClick={() => setSelectedDateKey((d) => shiftDateKey(d, -1))}
+                aria-label="Previous day"
+                className="w-8 h-8 inline-flex items-center justify-center rounded-lg text-[var(--fl-text-primary)] hover:bg-[var(--fl-surface-muted)] transition-colors"
+              >
+                <ChevronLeft className="w-4 h-4" aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  if (!isTodaySelected) setSelectedDateKey(todayKey);
+                }}
+                title={isTodaySelected ? `${dateLabel} (${selectedDateKey})` : `${dateLabel} — Tap to return to Today`}
+                aria-label={isTodaySelected ? `Day ${selectedDayNumber}, Today` : `Day ${selectedDayNumber}, tap to jump to Today`}
+                className={`min-w-[30px] h-8 px-1.5 rounded-lg font-num text-sm font-bold inline-flex items-center justify-center transition-colors ${
+                  isTodaySelected
+                    ? 'text-[var(--fl-accent)]'
+                    : 'text-[var(--fl-text-primary)] bg-[var(--fl-accent-tonal)]'
+                }`}
+              >
+                {selectedDayNumber}
+              </button>
+              <button
+                type="button"
+                onClick={() => setSelectedDateKey((d) => shiftDateKey(d, 1))}
+                aria-label="Next day"
+                className="w-8 h-8 inline-flex items-center justify-center rounded-lg text-[var(--fl-text-primary)] hover:bg-[var(--fl-surface-muted)] transition-colors"
+              >
+                <ChevronRight className="w-4 h-4" aria-hidden="true" />
+              </button>
+            </div>
+          )}
 
           {/* Zone 2: Desktop Primary Navigation (Home & History only per Navigation Hygiene) */}
           <nav
@@ -279,17 +324,18 @@ export default function App() {
           </nav>
 
           {/* Zone 3: First-Time Disable Demo + Theme Toggle + Settings */}
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             {showHeaderDemoButton && (
               <button
                 type="button"
                 onClick={handleDisableDemo}
                 aria-label="Disable demo mode and remove sample data"
                 title="Remove sample demo data"
-                className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl border border-[var(--fl-accent-border)] bg-[var(--fl-accent-tonal)] text-[var(--fl-accent)] hover:bg-[var(--fl-accent)] hover:text-[var(--fl-on-accent)] text-xs font-semibold transition-colors whitespace-nowrap shrink-0 min-h-[40px]"
+                className="inline-flex items-center gap-1.5 px-2 sm:px-3 py-2 rounded-xl border border-[var(--fl-accent-border)] bg-[var(--fl-accent-tonal)] text-[var(--fl-accent)] hover:bg-[var(--fl-accent)] hover:text-[var(--fl-on-accent)] text-xs font-semibold transition-colors whitespace-nowrap shrink-0 min-h-[36px] sm:min-h-[40px]"
               >
                 <FlaskConicalOff className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                <span>Disable Demo</span>
+                <span className="hidden min-[360px]:inline sm:hidden">No Demo</span>
+                <span className="hidden sm:inline">Disable Demo</span>
               </button>
             )}
 
@@ -298,7 +344,7 @@ export default function App() {
               onClick={handleToggleDarkMode}
               aria-label={effectiveDarkMode ? 'Switch to light mode' : 'Switch to dark mode'}
               title={effectiveDarkMode ? 'Switch to light mode' : 'Switch to dark mode'}
-              className="w-10 h-10 inline-flex items-center justify-center rounded-xl border border-[var(--fl-border)] bg-[var(--fl-surface-subtle)] text-[var(--fl-text-primary)] hover:bg-[var(--fl-surface-muted)] transition-colors"
+              className="w-9 h-9 sm:w-10 sm:h-10 inline-flex items-center justify-center rounded-xl border border-[var(--fl-border)] bg-[var(--fl-surface-subtle)] text-[var(--fl-text-primary)] hover:bg-[var(--fl-surface-muted)] transition-colors"
             >
               {effectiveDarkMode ? (
                 <Sun className="w-4 h-4" aria-hidden="true" />
@@ -321,13 +367,13 @@ export default function App() {
       </header>
 
       {/* Main Content Container */}
-      <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-5 sm:py-7 pb-24 md:pb-10">
+      <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-3.5 sm:py-7 pb-24 md:pb-10">
         {primaryView === 'home' ? (
-          <div className="space-y-6">
-            {/* Home Header Row: Date Selector + Sub-Tab Switcher (Overview | Add Calorie) */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              {/* Date Stepper */}
-              <div className="flex items-center gap-2">
+          <div className="space-y-4 sm:space-y-6">
+            {/* Home Header Row: Desktop Date Selector + Sub-Tab Switcher (Overview | Add Calorie) */}
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
+              {/* Full Date Stepper (sm+ screens; small screens use compact top-bar stepper) */}
+              <div className="hidden sm:flex items-center gap-2">
                 <button
                   type="button"
                   onClick={() => setSelectedDateKey((d) => shiftDateKey(d, -1))}

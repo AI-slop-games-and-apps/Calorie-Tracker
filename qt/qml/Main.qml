@@ -16,6 +16,10 @@ ApplicationWindow {
     property string currentNav: "home" // "home" | "history"
     property string homeTab: "overview" // "overview" | "add"
     readonly property bool isCompact: width < 680
+    readonly property int selectedDayNumber: {
+        var parts = CalorieTrackerModel.selectedDateKey.split("-");
+        return parts.length === 3 ? parseInt(parts[2], 10) : 1;
+    }
 
     // ===== TOP HEADER =====
     header: Rectangle {
@@ -38,22 +42,22 @@ ApplicationWindow {
 
             // Brand
             RowLayout {
-                spacing: 10
-                Layout.fillWidth: window.isCompact
+                spacing: window.isCompact ? 7 : 10
+                Layout.fillWidth: window.isCompact && window.currentNav !== "home"
                 Layout.minimumWidth: 0
 
                 Rectangle {
-                    implicitWidth: 36
-                    implicitHeight: 36
-                    radius: 10
+                    implicitWidth: window.isCompact ? 32 : 36
+                    implicitHeight: window.isCompact ? 32 : 36
+                    radius: 9
                     color: ThemeManager.accentTonalColor
                     border.color: ThemeManager.accentBorderColor
                     border.width: 1
 
                     DualRingCanvas {
                         anchors.centerIn: parent
-                        width: 24
-                        height: 24
+                        width: window.isCompact ? 22 : 24
+                        height: width
                         animateChanges: false
                         calorieRatio: 0.78
                         proteinRatio: 0.66
@@ -68,17 +72,18 @@ ApplicationWindow {
                 }
 
                 ColumnLayout {
-                    Layout.fillWidth: window.isCompact
+                    visible: !window.isCompact || (!CalorieTrackerModel.showHeaderDemoButton && window.width >= 360) || (window.width >= 430)
+                    Layout.fillWidth: window.isCompact && window.currentNav !== "home"
                     Layout.minimumWidth: 0
                     spacing: 0
 
                     Text {
                         text: "CalorieLink"
-                        font.pixelSize: window.isCompact ? 15 : 16
+                        font.pixelSize: window.isCompact ? 14 : 16
                         font.bold: true
                         color: ThemeManager.textPrimaryColor
                         elide: Text.ElideRight
-                        Layout.fillWidth: window.isCompact
+                        Layout.fillWidth: window.isCompact && window.currentNav !== "home"
                     }
                     Text {
                         visible: !window.isCompact
@@ -88,6 +93,77 @@ ApplicationWindow {
                         color: ThemeManager.textMutedColor
                     }
                 }
+            }
+
+            // Compact Top-Bar Date Stepper (< day >) on small screens (Home view)
+            Item {
+                visible: window.isCompact && window.currentNav === "home"
+                Layout.fillWidth: true
+            }
+
+            Rectangle {
+                visible: window.isCompact && window.currentNav === "home"
+                implicitHeight: 34
+                implicitWidth: compactDateRow.implicitWidth + 6
+                radius: 10
+                color: ThemeManager.surfaceSubtleColor
+                border.color: ThemeManager.borderColor
+                border.width: 1
+
+                RowLayout {
+                    id: compactDateRow
+                    anchors.centerIn: parent
+                    spacing: 2
+
+                    Rectangle {
+                        implicitWidth: 28
+                        implicitHeight: 28
+                        radius: 7
+                        color: prevCompactDay.pressed ? ThemeManager.surfaceMutedColor : "transparent"
+                        AppIcon { anchors.centerIn: parent; name: "chevron-left"; implicitWidth: 15; implicitHeight: 15; color: ThemeManager.textPrimaryColor }
+                        MouseArea { id: prevCompactDay; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: CalorieTrackerModel.shiftDay(-1) }
+                    }
+
+                    Rectangle {
+                        implicitWidth: Math.max(28, compactDayNum.implicitWidth + 10)
+                        implicitHeight: 28
+                        radius: 7
+                        color: CalorieTrackerModel.isTodaySelected ? "transparent" : ThemeManager.accentTonalColor
+
+                        Text {
+                            id: compactDayNum
+                            anchors.centerIn: parent
+                            text: String(window.selectedDayNumber)
+                            font.pixelSize: 13
+                            font.bold: true
+                            color: CalorieTrackerModel.isTodaySelected ? ThemeManager.accentColor : ThemeManager.textPrimaryColor
+                        }
+
+                        MouseArea {
+                            anchors.fill: parent
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: {
+                                if (!CalorieTrackerModel.isTodaySelected) {
+                                    CalorieTrackerModel.jumpToToday();
+                                }
+                            }
+                        }
+                    }
+
+                    Rectangle {
+                        implicitWidth: 28
+                        implicitHeight: 28
+                        radius: 7
+                        color: nextCompactDay.pressed ? ThemeManager.surfaceMutedColor : "transparent"
+                        AppIcon { anchors.centerIn: parent; name: "chevron-right"; implicitWidth: 15; implicitHeight: 15; color: ThemeManager.textPrimaryColor }
+                        MouseArea { id: nextCompactDay; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: CalorieTrackerModel.shiftDay(1) }
+                    }
+                }
+            }
+
+            Item {
+                visible: window.isCompact && window.currentNav === "home"
+                Layout.fillWidth: true
             }
 
             // Desktop Navigation Tabs (Home | History)
@@ -162,12 +238,12 @@ ApplicationWindow {
 
             // Right Header Actions: First-time Disable Demo (next to night mode) + Night Mode + Settings
             RowLayout {
-                spacing: window.isCompact ? 6 : 8
+                spacing: window.isCompact ? 5 : 8
 
                 Rectangle {
                     visible: CalorieTrackerModel.showHeaderDemoButton
-                    implicitHeight: 36
-                    implicitWidth: demoHeaderRow.implicitWidth + (window.isCompact ? 14 : 20)
+                    implicitHeight: window.isCompact ? 34 : 36
+                    implicitWidth: demoHeaderRow.implicitWidth + (window.isCompact ? 12 : 20)
                     radius: 10
                     color: demoHdrArea.containsMouse ? ThemeManager.dangerTonalColor : ThemeManager.surfaceSubtleColor
                     border.color: demoHdrArea.containsMouse ? ThemeManager.dangerColor : ThemeManager.borderStrongColor
@@ -185,6 +261,7 @@ ApplicationWindow {
                             color: demoHdrArea.containsMouse ? ThemeManager.dangerColor : ThemeManager.textSecondaryColor
                         }
                         Text {
+                            visible: !window.isCompact || window.width >= 440
                             text: window.isCompact ? "No Demo" : "Disable Demo"
                             font.pixelSize: 11
                             font.bold: true
@@ -203,8 +280,8 @@ ApplicationWindow {
 
                 // Night Mode Toggle Icon
                 Rectangle {
-                    implicitWidth: 38
-                    implicitHeight: 38
+                    implicitWidth: window.isCompact ? 34 : 38
+                    implicitHeight: window.isCompact ? 34 : 38
                     radius: 10
                     color: darkModeArea.containsMouse ? ThemeManager.surfaceMutedColor : ThemeManager.surfaceSubtleColor
                     border.color: ThemeManager.borderColor
@@ -213,8 +290,8 @@ ApplicationWindow {
                     AppIcon {
                         anchors.centerIn: parent
                         name: ThemeManager.effectiveDarkMode ? "sun" : "moon"
-                        implicitWidth: 17
-                        implicitHeight: 17
+                        implicitWidth: 16
+                        implicitHeight: 16
                         color: ThemeManager.textPrimaryColor
                     }
 
@@ -229,8 +306,8 @@ ApplicationWindow {
 
                 // Settings Icon
                 Rectangle {
-                    implicitWidth: 38
-                    implicitHeight: 38
+                    implicitWidth: window.isCompact ? 34 : 38
+                    implicitHeight: window.isCompact ? 34 : 38
                     radius: 10
                     color: settingsBtnArea.containsMouse ? ThemeManager.surfaceMutedColor : ThemeManager.surfaceSubtleColor
                     border.color: ThemeManager.borderColor
@@ -239,8 +316,8 @@ ApplicationWindow {
                     AppIcon {
                         anchors.centerIn: parent
                         name: "settings"
-                        implicitWidth: 17
-                        implicitHeight: 17
+                        implicitWidth: 16
+                        implicitHeight: 16
                         color: ThemeManager.textPrimaryColor
                     }
 
@@ -355,15 +432,16 @@ ApplicationWindow {
                     Layout.fillWidth: true
                     spacing: 16
 
-                    // Date Stepper + Overview/Add Calorie Switcher
+                    // Date Stepper (desktop only; compact uses top bar) + Overview/Add Calorie Switcher
                     GridLayout {
                         Layout.fillWidth: true
                         columns: window.isCompact ? 1 : 2
                         columnSpacing: 14
                         rowSpacing: 12
 
-                        // Left: Date navigation
+                        // Left: Full Date navigation (desktop only)
                         RowLayout {
+                            visible: !window.isCompact
                             Layout.fillWidth: true
                             spacing: 8
 

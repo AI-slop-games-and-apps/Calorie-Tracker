@@ -45,18 +45,22 @@ export const DualRingGauge: React.FC<DualRingGaugeProps> = ({
 
   const hasEntries = totals.entryCount > 0;
 
+  const isSmall = size === 'sm';
+
   return (
     <div
-      className="relative inline-flex items-center justify-center shrink-0"
-      style={{ width: config.dim, height: config.dim }}
+      className={`relative inline-flex items-center justify-center shrink-0 ${
+        isSmall ? 'w-full max-w-[48px] sm:max-w-[58px] aspect-square' : ''
+      }`}
+      style={isSmall ? undefined : { width: config.dim, height: config.dim }}
       role="img"
       aria-label={`Calories ${totals.calories} of ${goals.calorieGoal} kcal (${rings.caloriePercent}%), Protein ${totals.protein} of ${goals.proteinGoal} grams (${rings.proteinPercent}%)`}
     >
       <svg
-        width={config.dim}
-        height={config.dim}
+        width={isSmall ? undefined : config.dim}
+        height={isSmall ? undefined : config.dim}
         viewBox={`0 0 ${config.dim} ${config.dim}`}
-        className="block"
+        className={isSmall ? 'block w-full h-full' : 'block'}
       >
         {/* Outer Ring Track (Calories) */}
         <circle

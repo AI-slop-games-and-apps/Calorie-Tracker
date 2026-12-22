@@ -336,7 +336,7 @@ Rectangle {
                         RowLayout {
                             Layout.fillWidth: true
                             Text {
-                                text: "Carbohydrates"
+                                text: root.compact ? "Carb" : "Carbohydrates"
                                 font.pixelSize: 11
                                 color: ThemeManager.textMutedColor
                             }

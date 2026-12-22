@@ -47,7 +47,7 @@ export const DailyLogList: React.FC<DailyLogListProps> = ({
     <section
       aria-label={`Foods eaten on ${dateLabel}`}
       data-testid="daily-food-log"
-      className="rounded-2xl bg-[var(--fl-surface)] border border-[var(--fl-border)] p-5 sm:p-6"
+      className="rounded-2xl bg-[var(--fl-surface)] border border-[var(--fl-border)] p-4 sm:p-6"
     >
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[var(--fl-border)]">
@@ -67,7 +67,7 @@ export const DailyLogList: React.FC<DailyLogListProps> = ({
         {/* Meal filter segmented tabs */}
         {entries.length > 0 && (
           <div
-            className="flex items-center gap-1 overflow-x-auto"
+            className="flex items-center justify-between sm:justify-start gap-0.5 sm:gap-1 w-full sm:w-auto"
             role="tablist"
             aria-label="Filter eaten items by meal"
           >
@@ -80,13 +80,20 @@ export const DailyLogList: React.FC<DailyLogListProps> = ({
                   role="tab"
                   aria-selected={active}
                   onClick={() => setMealFilter(f.id)}
-                  className={`px-2.5 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 min-h-[36px] ${
+                  className={`flex-auto sm:flex-none px-1.5 sm:px-2.5 py-1.5 text-[11px] sm:text-xs font-medium rounded-lg transition-colors whitespace-nowrap text-center min-h-[34px] sm:min-h-[36px] ${
                     active
                       ? 'bg-[var(--fl-accent-tonal)] text-[var(--fl-accent)] font-semibold'
                       : 'text-[var(--fl-text-muted)] hover:text-[var(--fl-text-primary)] hover:bg-[var(--fl-surface-muted)]'
                   }`}
                 >
-                  {f.label}
+                  {f.id === 'all' ? (
+                    <>
+                      <span className="sm:hidden">All</span>
+                      <span className="hidden sm:inline">{f.label}</span>
+                    </>
+                  ) : (
+                    f.label
+                  )}
                 </button>
               );
             })}

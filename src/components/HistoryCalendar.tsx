@@ -182,7 +182,7 @@ export const HistoryCalendar: React.FC<HistoryCalendarProps> = ({
           </div>
 
           {/* Weekday Column Headers */}
-          <div className="grid grid-cols-7 gap-1 sm:gap-2 mt-4 mb-2">
+          <div className="grid grid-cols-7 gap-x-0.5 sm:gap-2 mt-4 mb-2">
             {WEEKDAYS.map((day) => (
               <div
                 key={day}
@@ -193,8 +193,8 @@ export const HistoryCalendar: React.FC<HistoryCalendarProps> = ({
             ))}
           </div>
 
-          {/* 7-Column Calendar Cells: Circle Graph inside, Date at the Bottom */}
-          <div className="grid grid-cols-7 gap-1 sm:gap-2">
+          {/* 7-Column Calendar Cells: Borderless Circle Graph with Date at the Bottom */}
+          <div className="grid grid-cols-7 gap-x-0.5 gap-y-2.5 sm:gap-2">
             {cells.map((cell) => {
               const isSelected = cell.dateKey === selectedDateKey;
               return (
@@ -204,35 +204,37 @@ export const HistoryCalendar: React.FC<HistoryCalendarProps> = ({
                   onClick={() => onSelectDate(cell.dateKey)}
                   aria-pressed={isSelected}
                   aria-label={`${cell.dateKey}: ${cell.totals.calories} of ${goals.calorieGoal} kcal, ${cell.totals.protein} of ${goals.proteinGoal}g protein`}
-                  className={`group flex flex-col items-center justify-between rounded-xl border px-0.5 py-1.5 sm:p-2 transition-colors min-h-[78px] sm:min-h-[100px] ${
-                    isSelected
-                      ? 'bg-[var(--fl-accent-tonal)] border-[var(--fl-accent)]'
-                      : cell.inCurrentMonth
-                        ? 'bg-[var(--fl-surface-subtle)] border-[var(--fl-border)] hover:bg-[var(--fl-surface-muted)]'
-                        : 'bg-transparent border-transparent opacity-40 hover:opacity-75'
+                  className={`group flex flex-col items-center justify-start gap-1 py-0.5 px-0 transition-opacity focus-visible:outline-none ${
+                    cell.inCurrentMonth
+                      ? 'opacity-100'
+                      : 'opacity-35 hover:opacity-70'
                   }`}
                 >
                   {/* Circle Graph (Calories Outer + Protein Inner) */}
-                  <div className="flex-1 flex items-center justify-center w-full overflow-hidden">
-                    <div className="scale-[0.72] sm:scale-100 -my-2 sm:my-0 origin-center">
-                      <DualRingGauge
-                        totals={cell.totals}
-                        goals={goals}
-                        rings={cell.rings}
-                        size="sm"
-                        compactLabel
-                      />
-                    </div>
+                  <div
+                    className={`w-full max-w-[52px] sm:max-w-[64px] aspect-square flex items-center justify-center p-0.5 sm:p-1 rounded-full transition-colors ${
+                      isSelected
+                        ? 'bg-[var(--fl-accent-tonal)]'
+                        : 'group-hover:bg-[var(--fl-surface-subtle)]'
+                    }`}
+                  >
+                    <DualRingGauge
+                      totals={cell.totals}
+                      goals={goals}
+                      rings={cell.rings}
+                      size="sm"
+                      compactLabel
+                    />
                   </div>
 
-                  {/* Date anchored strictly at the bottom of the calendar cell */}
-                  <div className="w-full flex items-center justify-center pt-1">
+                  {/* Date anchored cleanly at the bottom */}
+                  <div className="w-full flex items-center justify-center">
                     <span
-                      className={`font-num text-[11px] sm:text-xs leading-none px-1.5 py-0.5 rounded-md ${
+                      className={`font-num text-[11px] sm:text-xs leading-none min-w-[22px] px-1.5 py-0.5 rounded-full text-center transition-colors ${
                         cell.isToday
                           ? 'bg-[var(--fl-accent)] text-[var(--fl-on-accent)] font-semibold'
                           : isSelected
-                            ? 'text-[var(--fl-accent)] font-semibold'
+                            ? 'bg-[var(--fl-accent-tonal)] text-[var(--fl-accent)] ring-1 ring-[var(--fl-accent)] font-semibold'
                             : 'text-[var(--fl-text-secondary)] font-medium'
                       }`}
                     >
