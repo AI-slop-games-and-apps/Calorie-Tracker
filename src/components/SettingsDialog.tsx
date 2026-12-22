@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Check, Monitor, Moon, RotateCcw, Sun, X } from 'lucide-react';
+import { Check, FlaskConical, FlaskConicalOff, Monitor, Moon, Sun, X } from 'lucide-react';
 import type {
   AccentId,
   ActivityLevel,
@@ -12,7 +12,7 @@ import type {
 import { ACCENT_PALETTES, BUILT_IN_ACCENT_ORDER } from '../utils/theming';
 import { calculateRecommendedGoals } from '../utils/nutrition';
 
-export type SettingsTab = 'appearance' | 'goals' | 'about';
+export type SettingsTab = 'appearance' | 'goals' | 'demo' | 'about';
 
 interface SettingsDialogProps {
   open: boolean;
@@ -22,11 +22,13 @@ interface SettingsDialogProps {
   effectiveDarkMode: boolean;
   goals: UserGoals;
   profile: UserProfile;
+  demoMode: boolean;
   onClose: () => void;
   onChangeThemeMode: (mode: ThemeMode) => void;
   onChangeAccentId: (accent: AccentId) => void;
   onSaveGoalsAndProfile: (goals: UserGoals, profile: UserProfile) => void;
-  onResetDemoData: () => void;
+  onDisableDemo: () => void;
+  onEnableDemo: () => void;
 }
 
 export const SettingsDialog: React.FC<SettingsDialogProps> = ({
@@ -37,11 +39,13 @@ export const SettingsDialog: React.FC<SettingsDialogProps> = ({
   effectiveDarkMode,
   goals,
   profile,
+  demoMode,
   onClose,
   onChangeThemeMode,
   onChangeAccentId,
   onSaveGoalsAndProfile,
-  onResetDemoData,
+  onDisableDemo,
+  onEnableDemo,
 }) => {
   const [activeTab, setActiveTab] = useState<SettingsTab>(initialTab);
   const [draftGoals, setDraftGoals] = useState<UserGoals>(goals);
@@ -128,6 +132,7 @@ export const SettingsDialog: React.FC<SettingsDialogProps> = ({
             [
               { id: 'appearance', label: 'Appearance' },
               { id: 'goals', label: 'Daily Goals' },
+              { id: 'demo', label: 'Demo Data' },
               { id: 'about', label: 'About' },
             ] as const
           ).map((tab) => {
@@ -139,7 +144,7 @@ export const SettingsDialog: React.FC<SettingsDialogProps> = ({
                 role="tab"
                 aria-selected={selected}
                 onClick={() => setActiveTab(tab.id)}
-                className={`px-3.5 py-2.5 text-xs font-semibold border-b-2 transition-colors whitespace-nowrap -mb-px ${
+                className={`px-2.5 sm:px-3.5 py-2.5 text-xs font-semibold border-b-2 transition-colors whitespace-nowrap -mb-px ${
                   selected
                     ? 'border-[var(--fl-accent)] text-[var(--fl-accent)]'
                     : 'border-transparent text-[var(--fl-text-muted)] hover:text-[var(--fl-text-primary)]'
@@ -583,6 +588,52 @@ export const SettingsDialog: React.FC<SettingsDialogProps> = ({
             </form>
           )}
 
+          {activeTab === 'demo' && (
+            <div className="space-y-4">
+              <div>
+                <h3 className="text-sm font-semibold text-[var(--fl-text-primary)]">
+                  Demo Mode &amp; Sample Data
+                </h3>
+                <p className="text-xs text-[var(--fl-text-muted)] mt-0.5 leading-relaxed">
+                  CalorieLink starts with a sample month of South Indian dishes, KFC meals, and drinks so you can preview the rings and history calendar. Adding your first meal automatically removes all demo entries and keeps this control in Settings.
+                </p>
+              </div>
+
+              <div className="rounded-xl p-4 bg-[var(--fl-surface-subtle)] border border-[var(--fl-border)] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="space-y-1">
+                  <div className="text-xs font-semibold text-[var(--fl-text-primary)]">
+                    {demoMode ? 'Demo data is currently enabled' : 'Demo data is disabled'}
+                  </div>
+                  <p className="text-[11px] text-[var(--fl-text-muted)] leading-relaxed">
+                    {demoMode
+                      ? 'Disable demo mode to clear all sample meals and start with an empty log.'
+                      : 'Re-enable sample month entries anytime to preview filled calorie and protein rings.'}
+                  </p>
+                </div>
+
+                {demoMode ? (
+                  <button
+                    type="button"
+                    onClick={onDisableDemo}
+                    className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-semibold bg-[var(--fl-danger)] text-white hover:opacity-90 transition-opacity whitespace-nowrap shrink-0 min-h-[42px]"
+                  >
+                    <FlaskConicalOff className="w-3.5 h-3.5" aria-hidden="true" />
+                    Disable Demo
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={onEnableDemo}
+                    className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-semibold border border-[var(--fl-accent-border)] bg-[var(--fl-accent-tonal)] text-[var(--fl-accent)] hover:bg-[var(--fl-accent)] hover:text-[var(--fl-on-accent)] transition-colors whitespace-nowrap shrink-0 min-h-[42px]"
+                  >
+                    <FlaskConical className="w-3.5 h-3.5" aria-hidden="true" />
+                    Enable Demo Data
+                  </button>
+                )}
+              </div>
+            </div>
+          )}
+
           {activeTab === 'about' && (
             <div className="space-y-4">
               <div>
@@ -601,25 +652,6 @@ export const SettingsDialog: React.FC<SettingsDialogProps> = ({
                 <p>
                   All meal logs, custom foods, personal calorie/protein goals, and theme settings are stored locally in your browser.
                 </p>
-              </div>
-
-              <div className="pt-2 border-t border-[var(--fl-border)] flex items-center justify-between gap-3">
-                <div>
-                  <div className="text-xs font-semibold text-[var(--fl-text-primary)]">
-                    Restore Sample Month Data
-                  </div>
-                  <div className="text-[11px] text-[var(--fl-text-muted)]">
-                    Resets food entries to the initial sample month while keeping your appearance settings.
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={onResetDemoData}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold border border-[var(--fl-border-strong)] bg-[var(--fl-surface-subtle)] text-[var(--fl-text-primary)] hover:bg-[var(--fl-surface-muted)] transition-colors whitespace-nowrap min-h-[40px]"
-                >
-                  <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
-                  Reset Demo
-                </button>
               </div>
             </div>
           )}

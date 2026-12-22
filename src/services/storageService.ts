@@ -13,6 +13,8 @@ export function createInitialState(referenceDate: Date = new Date()): AppState {
     entries: buildSeedEntries(referenceDate),
     customFoods: [],
     seeded: true,
+    demoMode: true,
+    hasLoggedFirstMeal: false,
   };
 }
 
@@ -43,6 +45,17 @@ export function loadAppState(): AppState {
       ? (parsed.customFoods as AppState['customFoods'])
       : [];
 
+    const allSeededEntries =
+      entries.length > 0 && entries.every((entry) => entry.id.startsWith('seed-'));
+    const hasNonSeedEntry = entries.some((entry) => !entry.id.startsWith('seed-'));
+
+    const demoMode =
+      typeof parsed.demoMode === 'boolean' ? parsed.demoMode : allSeededEntries;
+    const hasLoggedFirstMeal =
+      typeof parsed.hasLoggedFirstMeal === 'boolean'
+        ? parsed.hasLoggedFirstMeal
+        : hasNonSeedEntry;
+
     return {
       themeMode,
       accentId,
@@ -51,6 +64,8 @@ export function loadAppState(): AppState {
       entries,
       customFoods,
       seeded: parsed.seeded !== false,
+      demoMode,
+      hasLoggedFirstMeal,
     };
   } catch {
     return createInitialState();

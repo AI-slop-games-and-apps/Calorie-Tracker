@@ -52,6 +52,8 @@ class CalorieTrackerModel : public QObject {
     Q_PROPERTY(QString searchQuery READ searchQuery WRITE setSearchQuery NOTIFY catalogFilterChanged)
     Q_PROPERTY(QString historyMonthTitle READ historyMonthTitle NOTIFY dataChanged)
     Q_PROPERTY(QVariantList monthCalendarCells READ monthCalendarCells NOTIFY dataChanged)
+    Q_PROPERTY(bool demoMode READ demoMode NOTIFY dataChanged)
+    Q_PROPERTY(bool showHeaderDemoButton READ showHeaderDemoButton NOTIFY dataChanged)
 
 public:
     explicit CalorieTrackerModel(QObject *parent = nullptr);
@@ -78,6 +80,8 @@ public:
 
     QString historyMonthTitle() const;
     QVariantList monthCalendarCells() const;
+    bool demoMode() const { return m_demoMode; }
+    bool showHeaderDemoButton() const { return m_demoMode && !m_hasLoggedFirstMeal; }
 
     Q_INVOKABLE void shiftDay(int deltaDays);
     Q_INVOKABLE void shiftMonth(int deltaMonths);
@@ -85,6 +89,8 @@ public:
     Q_INVOKABLE void addCustomFood(const QString &name, int calories, double protein, const QString &mealType);
     Q_INVOKABLE void removeEntry(const QString &entryId);
     Q_INVOKABLE void setGoals(int calorieGoal, int proteinGoal);
+    Q_INVOKABLE void disableDemo();
+    Q_INVOKABLE void enableDemo();
 
 signals:
     void dataChanged();
@@ -101,6 +107,8 @@ private:
     int m_viewMonth = 12;
     int m_calorieGoal = 2200;
     int m_proteinGoal = 120;
+    bool m_demoMode = true;
+    bool m_hasLoggedFirstMeal = false;
     QString m_categoryFilter = QStringLiteral("all");
     QString m_searchQuery;
     std::vector<FoodCatalogItem> m_catalog;

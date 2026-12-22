@@ -133,6 +133,14 @@ ApplicationWindow {
             }
 
             Button {
+                visible: CalorieTrackerModel.showHeaderDemoButton
+                text: qsTr("Disable Demo")
+                flat: false
+                font.pixelSize: 12
+                onClicked: CalorieTrackerModel.disableDemo()
+            }
+
+            Button {
                 text: ThemeManager.effectiveDarkMode ? qsTr("Light") : qsTr("Dark")
                 flat: true
                 font.pixelSize: 12
@@ -998,6 +1006,44 @@ ApplicationWindow {
                     var p = parseInt(proteinGoalField.text)
                     if (!isNaN(c) && !isNaN(p)) {
                         CalorieTrackerModel.setGoals(c, p)
+                    }
+                }
+            }
+
+            Rectangle {
+                Layout.fillWidth: true
+                height: 1
+                color: ThemeManager.borderColor
+            }
+
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: 10
+                ColumnLayout {
+                    Layout.fillWidth: true
+                    spacing: 2
+                    Label {
+                        text: qsTr("Demo Data")
+                        font.pixelSize: 13
+                        font.weight: Font.DemiBold
+                        color: ThemeManager.textPrimaryColor
+                    }
+                    Label {
+                        text: CalorieTrackerModel.demoMode
+                              ? qsTr("Sample data is active")
+                              : qsTr("Demo mode disabled")
+                        font.pixelSize: 11
+                        color: ThemeManager.textSecondaryColor
+                    }
+                }
+                Button {
+                    text: CalorieTrackerModel.demoMode ? qsTr("Disable Demo") : qsTr("Enable Demo")
+                    onClicked: {
+                        if (CalorieTrackerModel.demoMode) {
+                            CalorieTrackerModel.disableDemo()
+                        } else {
+                            CalorieTrackerModel.enableDemo()
+                        }
                     }
                 }
             }

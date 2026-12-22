@@ -68,7 +68,10 @@ void CalorieTrackerModel::loadOrSeed() {
     m_proteinGoal = std::clamp(settings.value(QStringLiteral("goals/protein"), 120).toInt(), 20, 400);
 
     const QByteArray raw = settings.value(QStringLiteral("logs/entriesJson")).toByteArray();
-    if (!raw.isEmpty()) {
+    const bool hasSavedState = settings.contains(QStringLiteral("logs/entriesJson"));
+    if (hasSavedState) {
+        m_demoMode = settings.value(QStringLiteral("demo/enabled"), false).toBool();
+        m_hasLoggedFirstMeal = settings.value(QStringLiteral("demo/hasLoggedFirstMeal"), false).toBool();
         const QJsonDocument doc = QJsonDocument::fromJson(raw);
         if (doc.isArray()) {
             m_entries.clear();
@@ -91,6 +94,8 @@ void CalorieTrackerModel::loadOrSeed() {
         }
     }
 
+    m_demoMode = true;
+    m_hasLoggedFirstMeal = false;
     seedSampleMonth();
     save();
 }
@@ -147,6 +152,8 @@ void CalorieTrackerModel::save() const {
     QSettings settings;
     settings.setValue(QStringLiteral("goals/calories"), m_calorieGoal);
     settings.setValue(QStringLiteral("goals/protein"), m_proteinGoal);
+    settings.setValue(QStringLiteral("demo/enabled"), m_demoMode);
+    settings.setValue(QStringLiteral("demo/hasLoggedFirstMeal"), m_hasLoggedFirstMeal);
 
     QJsonArray arr;
     for (const auto &e : m_entries) {
@@ -312,6 +319,12 @@ void CalorieTrackerModel::shiftMonth(int deltaMonths) {
 void CalorieTrackerModel::addFood(const QString &foodId, const QString &mealType, double servings) {
     for (const auto &item : m_catalog) {
         if (item.id == foodId) {
+            if (m_demoMode) {
+                m_entries.clear();
+                m_demoMode = false;
+            }
+            m_hasLoggedFirstMeal = true;
+
             LoggedEntry e;
             e.id = QUuid::createUuid().toString(QUuid::WithoutBraces);
             e.dateKey = selectedDateKey();
@@ -334,6 +347,12 @@ void CalorieTrackerModel::addFood(const QString &foodId, const QString &mealType
 void CalorieTrackerModel::addCustomFood(const QString &name, int calories, double protein, const QString &mealType) {
     const QString trimmed = name.trimmed();
     if (trimmed.isEmpty() || calories < 0 || protein < 0.0) return;
+
+    if (m_demoMode) {
+        m_entries.clear();
+        m_demoMode = false;
+    }
+    m_hasLoggedFirstMeal = true;
 
     LoggedEntry e;
     e.id = QUuid::createUuid().toString(QUuid::WithoutBraces);
@@ -365,6 +384,20 @@ void CalorieTrackerModel::removeEntry(const QString &entryId) {
 void CalorieTrackerModel::setGoals(int calorieGoal, int proteinGoal) {
     m_calorieGoal = std::clamp(calorieGoal, 800, 8000);
     m_proteinGoal = std::clamp(proteinGoal, 20, 400);
+    save();
+    emit dataChanged();
+}
+
+void CalorieTrackerModel::disableDemo() {
+    m_demoMode = false;
+    m_entries.clear();
+    save();
+    emit dataChanged();
+}
+
+void CalorieTrackerModel::enableDemo() {
+    m_demoMode = true;
+    seedSampleMonth();
     save();
     emit dataChanged();
 }

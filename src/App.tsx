@@ -3,6 +3,7 @@ import {
   CalendarDays,
   ChevronLeft,
   ChevronRight,
+  FlaskConicalOff,
   Home,
   Moon,
   PlusCircle,
@@ -21,8 +22,13 @@ import type {
   UserProfile,
 } from './types/nutrition';
 import { FOOD_CATALOG } from './data/foodCatalog';
-import { buildSeedEntries } from './data/seedData';
 import { loadAppState, saveAppState } from './services/storageService';
+import {
+  addUserMealEntry,
+  disableDemoMode,
+  enableDemoMode,
+  shouldShowHeaderDemoButton,
+} from './utils/demoState';
 import { useTheme } from './hooks/useTheme';
 import {
   aggregateEntries,
@@ -113,7 +119,7 @@ export default function App() {
       fatPerServing: item.fat,
       createdAt: new Date().toISOString(),
     };
-    setState((prev) => ({ ...prev, entries: [newEntry, ...prev.entries] }));
+    setState((prev) => addUserMealEntry(prev, newEntry));
   };
 
   const handleAddCustomFood = (input: {
@@ -144,30 +150,21 @@ export default function App() {
       createdAt: new Date().toISOString(),
     };
 
-    setState((prev) => {
-      const nextCustomFoods = input.saveToCatalog
-        ? [
-            {
-              id: foodId,
-              name: input.name,
-              category: 'staples' as const,
-              servingLabel: input.servingLabel,
-              calories: input.calories,
-              protein: input.protein,
-              carbs: input.carbs,
-              fat: input.fat,
-              tags: ['custom'],
-            },
-            ...prev.customFoods,
-          ]
-        : prev.customFoods;
+    const savedCustomFood: FoodItem | undefined = input.saveToCatalog
+      ? {
+          id: foodId,
+          name: input.name,
+          category: 'staples',
+          servingLabel: input.servingLabel,
+          calories: input.calories,
+          protein: input.protein,
+          carbs: input.carbs,
+          fat: input.fat,
+          tags: ['custom'],
+        }
+      : undefined;
 
-      return {
-        ...prev,
-        entries: [newEntry, ...prev.entries],
-        customFoods: nextCustomFoods,
-      };
-    });
+    setState((prev) => addUserMealEntry(prev, newEntry, savedCustomFood));
   };
 
   const handleUpdateServings = (entryId: string, nextServings: number) => {
@@ -186,13 +183,16 @@ export default function App() {
     }));
   };
 
-  const handleResetDemoData = () => {
-    setState((prev) => ({
-      ...prev,
-      entries: buildSeedEntries(new Date()),
-    }));
+  const handleDisableDemo = () => {
+    setState((prev) => disableDemoMode(prev));
+  };
+
+  const handleEnableDemo = () => {
+    setState((prev) => enableDemoMode(prev, new Date()));
     setSelectedDateKey(todayKey);
   };
+
+  const showHeaderDemoButton = shouldShowHeaderDemoButton(state);
 
   const openSettings = (tab: SettingsTab) => {
     setSettingsTab(tab);
@@ -205,7 +205,7 @@ export default function App() {
     <div className="min-h-screen flex flex-col bg-[var(--fl-canvas)] text-[var(--fl-text-primary)]">
       {/* Top App Bar — 3-Zone Contract on Desktop, Compact 52px on Mobile */}
       <header className="sticky top-0 z-30 border-b border-[var(--fl-border)] bg-[var(--fl-surface)]/92 backdrop-blur-md">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-8">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-3 sm:gap-8">
           {/* Zone 1: Brand Wordmark */}
           <button
             type="button"
@@ -278,8 +278,21 @@ export default function App() {
             </button>
           </nav>
 
-          {/* Zone 3: Theme Toggle + Settings */}
+          {/* Zone 3: First-Time Disable Demo + Theme Toggle + Settings */}
           <div className="flex items-center gap-2 shrink-0">
+            {showHeaderDemoButton && (
+              <button
+                type="button"
+                onClick={handleDisableDemo}
+                aria-label="Disable demo mode and remove sample data"
+                title="Remove sample demo data"
+                className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl border border-[var(--fl-accent-border)] bg-[var(--fl-accent-tonal)] text-[var(--fl-accent)] hover:bg-[var(--fl-accent)] hover:text-[var(--fl-on-accent)] text-xs font-semibold transition-colors whitespace-nowrap shrink-0 min-h-[40px]"
+              >
+                <FlaskConicalOff className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                <span>Disable Demo</span>
+              </button>
+            )}
+
             <button
               type="button"
               onClick={handleToggleDarkMode}
@@ -542,7 +555,7 @@ export default function App() {
         </div>
       </nav>
 
-      {/* Settings Dialog (Appearance, Daily Goals, About) */}
+      {/* Settings Dialog (Appearance, Daily Goals, Demo Data, About) */}
       <SettingsDialog
         open={settingsOpen}
         initialTab={settingsTab}
@@ -551,11 +564,13 @@ export default function App() {
         effectiveDarkMode={effectiveDarkMode}
         goals={state.goals}
         profile={state.profile}
+        demoMode={state.demoMode}
         onClose={() => setSettingsOpen(false)}
         onChangeThemeMode={handleChangeThemeMode}
         onChangeAccentId={handleChangeAccentId}
         onSaveGoalsAndProfile={handleSaveGoalsAndProfile}
-        onResetDemoData={handleResetDemoData}
+        onDisableDemo={handleDisableDemo}
+        onEnableDemo={handleEnableDemo}
       />
     </div>
   );

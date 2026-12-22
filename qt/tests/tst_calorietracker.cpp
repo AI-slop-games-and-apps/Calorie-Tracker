@@ -33,18 +33,31 @@ private slots:
     }
 
     void testAddAndRemoveFoodUpdatesTotals() {
+        QSettings().clear();
         CalorieTrackerModel model;
-        const int beforeCals = model.selectedDayCalories();
-        const int beforeCount = model.selectedDayEntries().size();
+        QVERIFY(model.demoMode());
+        QVERIFY(model.showHeaderDemoButton());
 
+        // Adding first meal clears all demo mock entries and hides header demo button
         model.addFood(QStringLiteral("ff-kfc-zinger"), QStringLiteral("Lunch"), 1.0);
-        QCOMPARE(model.selectedDayEntries().size(), beforeCount + 1);
-        QCOMPARE(model.selectedDayCalories(), beforeCals + 490);
+        QVERIFY(!model.demoMode());
+        QVERIFY(!model.showHeaderDemoButton());
+        QCOMPARE(model.selectedDayEntries().size(), 1);
+        QCOMPARE(model.selectedDayCalories(), 490);
 
         const QString insertedId = model.selectedDayEntries().first().toMap().value(QStringLiteral("id")).toString();
         model.removeEntry(insertedId);
-        QCOMPARE(model.selectedDayEntries().size(), beforeCount);
-        QCOMPARE(model.selectedDayCalories(), beforeCals);
+        QCOMPARE(model.selectedDayEntries().size(), 0);
+        QCOMPARE(model.selectedDayCalories(), 0);
+
+        // Re-enabling demo from Settings keeps header button hidden after first meal
+        model.enableDemo();
+        QVERIFY(model.demoMode());
+        QVERIFY(!model.showHeaderDemoButton());
+
+        model.disableDemo();
+        QVERIFY(!model.demoMode());
+        QCOMPARE(model.selectedDayEntries().size(), 0);
     }
 
     void testGoalsAndCalendarCells() {

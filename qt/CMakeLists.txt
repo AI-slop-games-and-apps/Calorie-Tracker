@@ -9,6 +9,7 @@ set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 find_package(Qt6 6.5 REQUIRED COMPONENTS
     Core
     Gui
+    Qml
     Quick
     QuickControls2
 )
@@ -37,6 +38,7 @@ qt_add_qml_module(calorielink
 target_link_libraries(calorielink PRIVATE
     Qt6::Core
     Qt6::Gui
+    Qt6::Qml
     Qt6::Quick
     Qt6::QuickControls2
 )
@@ -72,7 +74,7 @@ if(NOT ANDROID)
             src/logic/CalorieTrackerModel.cpp
         )
         target_include_directories(tst_calorietracker PRIVATE src/logic)
-        target_link_libraries(tst_calorietracker PRIVATE Qt6::Core Qt6::Test)
+        target_link_libraries(tst_calorietracker PRIVATE Qt6::Core Qt6::Qml Qt6::Test)
         add_test(NAME tst_calorietracker COMMAND tst_calorietracker)
     endif()
 endif()

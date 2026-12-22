@@ -71,4 +71,6 @@ export interface AppState {
   entries: FoodEntry[];
   customFoods: FoodItem[];
   seeded: boolean;
+  demoMode: boolean;
+  hasLoggedFirstMeal: boolean;
 }
