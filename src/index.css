@@ -1,0 +1,128 @@
+@import "tailwindcss";
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/*
+ * FitLink Unified Semantic Theming System (Web)
+ * Follows THEMING.md: accent-tinted surfaces via color-mix(in srgb, ...),
+ * independent themeMode (light/dark) and accentId palettes.
+ */
+:root {
+  --fl-accent: #2563EB;
+  --fl-accent-hover: #1D4ED8;
+  --fl-accent-tonal: #EFF6FF;
+  --fl-accent-border: #BFDBFE;
+  --fl-on-accent: #FFFFFF;
+
+  /* Secondary ring color for protein (distinct from calorie accent, AA contrast) */
+  --fl-protein: #0D9488;
+  --fl-protein-track: color-mix(in srgb, #0D9488 14%, transparent);
+  --fl-calorie-track: color-mix(in srgb, var(--fl-accent) 14%, transparent);
+
+  /* Semantic status colors (paired with text/icons, never hue-only) */
+  --fl-success: #15803D;
+  --fl-warning: #B45309;
+  --fl-danger: #DC2626;
+  --fl-danger-tonal: rgba(220, 38, 38, 0.10);
+
+  /* Light accent-tinted surface & border ramps */
+  --fl-canvas: color-mix(in srgb, #F6F7F9 96%, var(--fl-accent) 4%);
+  --fl-surface: color-mix(in srgb, #FFFFFF 97.5%, var(--fl-accent) 2.5%);
+  --fl-surface-subtle: color-mix(in srgb, #F8F9FA 95.5%, var(--fl-accent) 4.5%);
+  --fl-surface-muted: color-mix(in srgb, #F1F3F5 94%, var(--fl-accent) 6%);
+  --fl-border: color-mix(in srgb, #E4E7EC 92%, var(--fl-accent) 8%);
+  --fl-border-strong: color-mix(in srgb, #CFD5DE 92%, var(--fl-accent) 8%);
+
+  /* Light typography tokens */
+  --fl-text-primary: #0F172A;
+  --fl-text-secondary: #475569;
+  --fl-text-muted: #64748B;
+
+  color-scheme: light;
+}
+
+html[data-theme="dark"] {
+  --fl-accent: #60A5FA;
+  --fl-accent-hover: #93C5FD;
+  --fl-accent-tonal: rgba(37, 99, 235, 0.22);
+  --fl-accent-border: rgba(96, 165, 250, 0.45);
+  --fl-on-accent: #0B0F17;
+
+  /* Secondary ring color for protein in dark mode (high legibility) */
+  --fl-protein: #34D399;
+  --fl-protein-track: rgba(52, 211, 153, 0.18);
+  --fl-calorie-track: color-mix(in srgb, var(--fl-accent) 18%, transparent);
+
+  /* Semantic status colors in dark mode */
+  --fl-success: #4ADE80;
+  --fl-warning: #FBBF24;
+  --fl-danger: #F87171;
+  --fl-danger-tonal: rgba(248, 113, 113, 0.16);
+
+  /* Dark accent-tinted surface & border ramps */
+  --fl-canvas: color-mix(in srgb, #0B0F17 96%, var(--fl-accent) 4%);
+  --fl-surface: color-mix(in srgb, #121722 95.5%, var(--fl-accent) 4.5%);
+  --fl-surface-subtle: color-mix(in srgb, #181F2C 94%, var(--fl-accent) 6%);
+  --fl-surface-muted: color-mix(in srgb, #202938 92.5%, var(--fl-accent) 7.5%);
+  --fl-border: color-mix(in srgb, #252E3F 90%, var(--fl-accent) 10%);
+  --fl-border-strong: color-mix(in srgb, #344055 90%, var(--fl-accent) 10%);
+
+  /* Dark typography tokens */
+  --fl-text-primary: #F1F5F9;
+  --fl-text-secondary: #CBD5E1;
+  --fl-text-muted: #94A3B8;
+
+  color-scheme: dark;
+}
+
+@layer base {
+  html,
+  body {
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    background-color: var(--fl-canvas);
+    color: var(--fl-text-primary);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  html[data-theme="dark"] body {
+    letter-spacing: 0.008em;
+  }
+
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+
+  button:not(:disabled),
+  [role="tab"]:not(:disabled) {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--fl-accent);
+    outline-offset: 2px;
+  }
+}
+
+.font-num {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Preserve pure white switch thumbs in both modes per THEMING.md */
+[role="switch"] > span.switch-thumb {
+  background-color: #FFFFFF;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

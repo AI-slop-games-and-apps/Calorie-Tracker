@@ -1,0 +1,6 @@
+{
+  "name": "CalorieLink",
+  "description": "Personal calorie and protein tracker with South Indian and fast food nutrition catalog, daily logs, and monthly circular progress calendar.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
