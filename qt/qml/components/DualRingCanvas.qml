@@ -22,15 +22,23 @@ Item {
     onRingGapChanged: canvas.requestPaint()
     onWidthChanged: canvas.requestPaint()
     onHeightChanged: canvas.requestPaint()
+    onVisibleChanged: if (visible) canvas.requestPaint()
+
+    Component.onCompleted: canvas.requestPaint()
 
     Canvas {
         id: canvas
         anchors.fill: parent
         antialiasing: true
-        renderStrategy: Canvas.Threaded
+        renderStrategy: Canvas.Immediate
+
+        onAvailableChanged: if (available) requestPaint()
 
         onPaint: {
             var ctx = getContext("2d");
+            if (!ctx) {
+                return;
+            }
             ctx.reset();
 
             var side = Math.min(width, height);

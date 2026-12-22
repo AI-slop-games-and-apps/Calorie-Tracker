@@ -32,6 +32,7 @@ qt_add_qml_module(calorielink
         src/logic/CalorieTrackerModel.cpp
     QML_FILES
         qml/Main.qml
+        qml/components/AppIcon.qml
         qml/components/DualRingCanvas.qml
 )
 

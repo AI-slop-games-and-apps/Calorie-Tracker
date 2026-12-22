@@ -27,18 +27,26 @@ ApplicationWindow {
 
     property int mainTabIndex: 0 // 0: Home, 1: History
     property int homeSubTabIndex: 0 // 0: Overview, 1: Add Calorie
+    property int settingsTabIndex: 0 // 0: Appearance, 1: Goals, 2: Demo, 3: About
+    property string settingsStatusText: ""
+    property bool settingsStatusError: false
     property string selectedMealType: "Lunch"
     property real selectedServings: 1.0
 
-    function openSettings() {
+    function openSettings(tabIdx) {
+        if (tabIdx !== undefined) {
+            window.settingsTabIndex = tabIdx
+        }
+        window.settingsStatusText = ""
+        window.settingsStatusError = false
         calorieGoalField.text = String(CalorieTrackerModel.calorieGoal)
         proteinGoalField.text = String(CalorieTrackerModel.proteinGoal)
-        settingsDialog.open()
+        settingsPopup.open()
     }
 
     header: ToolBar {
         id: topBar
-        height: 56
+        height: 58
         leftPadding: 0
         rightPadding: 0
         topPadding: 0
@@ -66,27 +74,27 @@ ApplicationWindow {
             RowLayout {
                 spacing: 8
                 Layout.minimumWidth: 0
-                Layout.maximumWidth: window.isCompact ? 170 : 280
+                Layout.maximumWidth: window.isCompact ? 180 : 280
 
                 Rectangle {
-                    width: window.isCompact ? 28 : 32
-                    height: window.isCompact ? 28 : 32
+                    width: window.isCompact ? 30 : 32
+                    height: window.isCompact ? 30 : 32
                     radius: 8
                     color: ThemeManager.accentColor
                     Layout.alignment: Qt.AlignVCenter
 
                     DualRingCanvas {
                         anchors.centerIn: parent
-                        width: window.isCompact ? 20 : 24
-                        height: window.isCompact ? 20 : 24
+                        width: window.isCompact ? 22 : 24
+                        height: window.isCompact ? 22 : 24
                         calorieRatio: 0.75
                         proteinRatio: 0.68
                         calorieColor: "#FFFFFF"
                         proteinColor: "#93C5FD"
-                        trackColor: "#48FFFFFF"
-                        outerStrokeWidth: 2.5
+                        trackColor: "#55FFFFFF"
+                        outerStrokeWidth: 2.6
                         innerStrokeWidth: 2.0
-                        ringGap: 1.4
+                        ringGap: 1.5
                     }
                 }
 
@@ -99,7 +107,7 @@ ApplicationWindow {
                         font.bold: true
                         color: ThemeManager.textPrimaryColor
                         elide: Text.ElideRight
-                        Layout.maximumWidth: window.isVeryNarrow ? 98 : 160
+                        Layout.maximumWidth: window.isVeryNarrow ? 105 : 160
                     }
                     Label {
                         text: qsTr("Calorie & Protein Tracker")
@@ -112,14 +120,14 @@ ApplicationWindow {
 
             Item { Layout.fillWidth: true }
 
-            // Desktop primary navigation (Home | History) — moved to bottom bar on compact/phone screens
+            // Desktop primary navigation (Home | History) with icons
             Rectangle {
                 visible: !window.isCompact
                 radius: 10
                 color: ThemeManager.surfaceSubtleColor
                 border.color: ThemeManager.borderColor
                 border.width: 1
-                implicitHeight: 36
+                implicitHeight: 38
                 implicitWidth: navRow.implicitWidth + 8
 
                 RowLayout {
@@ -129,24 +137,37 @@ ApplicationWindow {
 
                     Repeater {
                         model: [
-                            { label: qsTr("Home"), idx: 0 },
-                            { label: qsTr("History"), idx: 1 }
+                            { label: qsTr("Home"), icon: "home", idx: 0 },
+                            { label: qsTr("History"), icon: "history", idx: 1 }
                         ]
                         delegate: Rectangle {
                             required property var modelData
                             readonly property bool active: window.mainTabIndex === modelData.idx
                             radius: 7
                             color: active ? ThemeManager.accentColor : "transparent"
-                            implicitHeight: 28
-                            implicitWidth: navLabel.implicitWidth + 24
+                            implicitHeight: 30
+                            implicitWidth: navItemRow.implicitWidth + 20
 
-                            Label {
-                                id: navLabel
+                            Row {
+                                id: navItemRow
                                 anchors.centerIn: parent
-                                text: modelData.label
-                                font.pixelSize: 13
-                                font.weight: active ? Font.DemiBold : Font.Medium
-                                color: active ? ThemeManager.onAccentColor : ThemeManager.textSecondaryColor
+                                spacing: 6
+
+                                AppIcon {
+                                    width: 15
+                                    height: 15
+                                    name: modelData.icon
+                                    color: active ? ThemeManager.onAccentColor : ThemeManager.textSecondaryColor
+                                    anchors.verticalCenter: parent.verticalCenter
+                                }
+
+                                Label {
+                                    text: modelData.label
+                                    font.pixelSize: 13
+                                    font.weight: active ? Font.DemiBold : Font.Medium
+                                    color: active ? ThemeManager.onAccentColor : ThemeManager.textSecondaryColor
+                                    anchors.verticalCenter: parent.verticalCenter
+                                }
                             }
 
                             MouseArea {
@@ -159,55 +180,118 @@ ApplicationWindow {
                 }
             }
 
-            // First-time Disable Demo button placed right next to the night mode toggle
-            Button {
+            // First-time Disable Demo button placed right next to night mode icon
+            Rectangle {
                 visible: CalorieTrackerModel.showHeaderDemoButton
-                text: window.isVeryNarrow ? qsTr("No Demo") : qsTr("Disable Demo")
-                font.pixelSize: window.isCompact ? 11 : 12
-                leftPadding: window.isCompact ? 10 : 14
-                rightPadding: window.isCompact ? 10 : 14
-                topPadding: 6
-                bottomPadding: 6
-                implicitHeight: 34
+                radius: 10
+                color: demoBtnMouse.pressed ? ThemeManager.accentColor : ThemeManager.accentTonalColor
+                border.color: ThemeManager.accentBorderColor
+                border.width: 1
+                implicitHeight: 36
+                implicitWidth: demoBtnRow.implicitWidth + (window.isCompact ? 16 : 20)
                 Layout.alignment: Qt.AlignVCenter
-                onClicked: CalorieTrackerModel.disableDemo()
+
+                Row {
+                    id: demoBtnRow
+                    anchors.centerIn: parent
+                    spacing: 5
+
+                    AppIcon {
+                        width: 15
+                        height: 15
+                        name: "demo-off"
+                        color: demoBtnMouse.pressed ? ThemeManager.onAccentColor : ThemeManager.accentColor
+                        anchors.verticalCenter: parent.verticalCenter
+                    }
+
+                    Label {
+                        text: window.isVeryNarrow ? qsTr("No Demo") : qsTr("Disable Demo")
+                        font.pixelSize: window.isCompact ? 11 : 12
+                        font.weight: Font.DemiBold
+                        color: demoBtnMouse.pressed ? ThemeManager.onAccentColor : ThemeManager.accentColor
+                        anchors.verticalCenter: parent.verticalCenter
+                    }
+                }
+
+                MouseArea {
+                    id: demoBtnMouse
+                    anchors.fill: parent
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: CalorieTrackerModel.disableDemo()
+                }
             }
 
-            // Night mode toggle
-            Button {
-                text: ThemeManager.effectiveDarkMode ? qsTr("Light") : qsTr("Dark")
-                flat: true
-                font.pixelSize: window.isCompact ? 11 : 12
-                leftPadding: window.isCompact ? 8 : 12
-                rightPadding: window.isCompact ? 8 : 12
-                topPadding: 6
-                bottomPadding: 6
-                implicitHeight: 34
+            // Night mode icon toggle
+            Rectangle {
+                width: 36
+                height: 36
+                radius: 10
+                color: themeBtnMouse.pressed ? ThemeManager.surfaceMutedColor : ThemeManager.surfaceSubtleColor
+                border.color: ThemeManager.borderColor
+                border.width: 1
                 Layout.alignment: Qt.AlignVCenter
-                onClicked: ThemeManager.toggleDarkMode()
+
+                AppIcon {
+                    anchors.centerIn: parent
+                    width: 17
+                    height: 17
+                    name: ThemeManager.effectiveDarkMode ? "sun" : "moon"
+                    color: ThemeManager.textPrimaryColor
+                }
+
+                MouseArea {
+                    id: themeBtnMouse
+                    anchors.fill: parent
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: ThemeManager.toggleDarkMode()
+                }
             }
 
-            // Desktop Settings button (mobile Settings lives in bottom bar)
-            Button {
+            // Desktop Settings button with icon (mobile Settings lives in bottom bar)
+            Rectangle {
                 visible: !window.isCompact
-                text: qsTr("Settings")
-                highlighted: true
-                font.pixelSize: 12
-                leftPadding: 14
-                rightPadding: 14
-                topPadding: 6
-                bottomPadding: 6
-                implicitHeight: 34
+                radius: 10
+                color: settingsBtnMouse.pressed ? ThemeManager.accentPressedColor : ThemeManager.accentColor
+                implicitHeight: 36
+                implicitWidth: settingsBtnRow.implicitWidth + 22
                 Layout.alignment: Qt.AlignVCenter
-                onClicked: window.openSettings()
+
+                Row {
+                    id: settingsBtnRow
+                    anchors.centerIn: parent
+                    spacing: 6
+
+                    AppIcon {
+                        width: 15
+                        height: 15
+                        name: "settings"
+                        color: ThemeManager.onAccentColor
+                        anchors.verticalCenter: parent.verticalCenter
+                    }
+
+                    Label {
+                        text: qsTr("Settings")
+                        font.pixelSize: 12
+                        font.weight: Font.DemiBold
+                        color: ThemeManager.onAccentColor
+                        anchors.verticalCenter: parent.verticalCenter
+                    }
+                }
+
+                MouseArea {
+                    id: settingsBtnMouse
+                    anchors.fill: parent
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: window.openSettings(0)
+                }
             }
         }
     }
 
-    // Mobile / Debian phone bottom navigation bar
+    // Mobile / Debian phone bottom navigation bar with crisp icons
     footer: ToolBar {
         visible: window.isCompact
-        height: window.isCompact ? 56 : 0
+        height: window.isCompact ? 62 : 0
         leftPadding: 0
         rightPadding: 0
         topPadding: 0
@@ -231,32 +315,43 @@ ApplicationWindow {
 
             Repeater {
                 model: [
-                    { label: qsTr("Home"), idx: 0 },
-                    { label: qsTr("History"), idx: 1 },
-                    { label: qsTr("Settings"), idx: 2 }
+                    { label: qsTr("Home"), icon: "home", idx: 0 },
+                    { label: qsTr("History"), icon: "history", idx: 1 },
+                    { label: qsTr("Settings"), icon: "settings", idx: 2 }
                 ]
                 delegate: Item {
                     required property var modelData
-                    readonly property bool active: (modelData.idx < 2 && window.mainTabIndex === modelData.idx)
-                                                   || (modelData.idx === 2 && settingsDialog.visible)
+                    readonly property bool active: (modelData.idx < 2 && window.mainTabIndex === modelData.idx && !settingsPopup.visible)
+                                                   || (modelData.idx === 2 && settingsPopup.visible)
                     Layout.fillWidth: true
                     Layout.fillHeight: true
 
-                    Rectangle {
+                    Column {
                         anchors.centerIn: parent
-                        width: Math.min(parent.width - 14, 96)
-                        height: 36
-                        radius: 10
-                        color: active ? ThemeManager.accentTonalColor : "transparent"
-                        border.color: active ? ThemeManager.accentBorderColor : "transparent"
-                        border.width: active ? 1 : 0
+                        spacing: 3
+
+                        Rectangle {
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            width: 52
+                            height: 28
+                            radius: 14
+                            color: active ? ThemeManager.accentTonalColor : "transparent"
+
+                            AppIcon {
+                                anchors.centerIn: parent
+                                width: 18
+                                height: 18
+                                name: modelData.icon
+                                color: active ? ThemeManager.accentColor : ThemeManager.textMutedColor
+                            }
+                        }
 
                         Label {
-                            anchors.centerIn: parent
+                            anchors.horizontalCenter: parent.horizontalCenter
                             text: modelData.label
-                            font.pixelSize: 13
+                            font.pixelSize: 11
                             font.weight: active ? Font.Bold : Font.Medium
-                            color: active ? ThemeManager.accentColor : ThemeManager.textSecondaryColor
+                            color: active ? ThemeManager.accentColor : ThemeManager.textMutedColor
                         }
                     }
 
@@ -265,8 +360,9 @@ ApplicationWindow {
                         cursorShape: Qt.PointingHandCursor
                         onClicked: {
                             if (modelData.idx === 2) {
-                                window.openSettings()
+                                window.openSettings(0)
                             } else {
+                                settingsPopup.close()
                                 window.mainTabIndex = modelData.idx
                             }
                         }
@@ -323,11 +419,24 @@ ApplicationWindow {
                                 anchors.rightMargin: 4
                                 spacing: 2
 
-                                ToolButton {
-                                    text: "‹"
-                                    font.pixelSize: 20
-                                    implicitWidth: 38
-                                    onClicked: CalorieTrackerModel.shiftDay(-1)
+                                Rectangle {
+                                    width: 34
+                                    height: 32
+                                    radius: 7
+                                    color: prevDayMouse.pressed ? ThemeManager.surfaceMutedColor : "transparent"
+                                    AppIcon {
+                                        anchors.centerIn: parent
+                                        width: 17
+                                        height: 17
+                                        name: "chevron-left"
+                                        color: ThemeManager.textPrimaryColor
+                                    }
+                                    MouseArea {
+                                        id: prevDayMouse
+                                        anchors.fill: parent
+                                        cursorShape: Qt.PointingHandCursor
+                                        onClicked: CalorieTrackerModel.shiftDay(-1)
+                                    }
                                 }
                                 Label {
                                     Layout.fillWidth: true
@@ -339,11 +448,24 @@ ApplicationWindow {
                                     horizontalAlignment: Text.AlignHCenter
                                     elide: Text.ElideRight
                                 }
-                                ToolButton {
-                                    text: "›"
-                                    font.pixelSize: 20
-                                    implicitWidth: 38
-                                    onClicked: CalorieTrackerModel.shiftDay(1)
+                                Rectangle {
+                                    width: 34
+                                    height: 32
+                                    radius: 7
+                                    color: nextDayMouse.pressed ? ThemeManager.surfaceMutedColor : "transparent"
+                                    AppIcon {
+                                        anchors.centerIn: parent
+                                        width: 17
+                                        height: 17
+                                        name: "chevron-right"
+                                        color: ThemeManager.textPrimaryColor
+                                    }
+                                    MouseArea {
+                                        id: nextDayMouse
+                                        anchors.fill: parent
+                                        cursorShape: Qt.PointingHandCursor
+                                        onClicked: CalorieTrackerModel.shiftDay(1)
+                                    }
                                 }
                             }
                         }
@@ -367,8 +489,8 @@ ApplicationWindow {
 
                                 Repeater {
                                     model: [
-                                        { label: qsTr("Overview"), idx: 0 },
-                                        { label: qsTr("Add Calorie"), idx: 1 }
+                                        { label: qsTr("Overview"), icon: "pie", idx: 0 },
+                                        { label: qsTr("Add Calorie"), icon: "plus", idx: 1 }
                                     ]
                                     delegate: Rectangle {
                                         required property var modelData
@@ -377,15 +499,28 @@ ApplicationWindow {
                                         Layout.fillHeight: true
                                         radius: 7
                                         color: active ? ThemeManager.accentColor : "transparent"
-                                        implicitWidth: subLbl.implicitWidth + 24
+                                        implicitWidth: subItemRow.implicitWidth + 24
 
-                                        Label {
-                                            id: subLbl
+                                        Row {
+                                            id: subItemRow
                                             anchors.centerIn: parent
-                                            text: modelData.label
-                                            font.pixelSize: 13
-                                            font.weight: active ? Font.DemiBold : Font.Medium
-                                            color: active ? ThemeManager.onAccentColor : ThemeManager.textSecondaryColor
+                                            spacing: 6
+
+                                            AppIcon {
+                                                width: 14
+                                                height: 14
+                                                name: modelData.icon
+                                                color: active ? ThemeManager.onAccentColor : ThemeManager.textSecondaryColor
+                                                anchors.verticalCenter: parent.verticalCenter
+                                            }
+
+                                            Label {
+                                                text: modelData.label
+                                                font.pixelSize: 13
+                                                font.weight: active ? Font.DemiBold : Font.Medium
+                                                color: active ? ThemeManager.onAccentColor : ThemeManager.textSecondaryColor
+                                                anchors.verticalCenter: parent.verticalCenter
+                                            }
                                         }
 
                                         MouseArea {
@@ -923,12 +1058,27 @@ ApplicationWindow {
                                             }
                                         }
 
-                                        ToolButton {
-                                            text: "✕"
-                                            font.pixelSize: 13
-                                            implicitWidth: 32
-                                            implicitHeight: 32
-                                            onClicked: CalorieTrackerModel.removeEntry(modelData.id)
+                                        Rectangle {
+                                            width: 32
+                                            height: 32
+                                            radius: 8
+                                            color: delMouse.pressed ? ThemeManager.surfaceMutedColor : "transparent"
+                                            Layout.alignment: Qt.AlignVCenter
+
+                                            AppIcon {
+                                                anchors.centerIn: parent
+                                                width: 16
+                                                height: 16
+                                                name: "trash"
+                                                color: delMouse.pressed ? ThemeManager.dangerColor : ThemeManager.textMutedColor
+                                            }
+
+                                            MouseArea {
+                                                id: delMouse
+                                                anchors.fill: parent
+                                                cursorShape: Qt.PointingHandCursor
+                                                onClicked: CalorieTrackerModel.removeEntry(modelData.id)
+                                            }
                                         }
                                     }
                                 }
@@ -977,11 +1127,28 @@ ApplicationWindow {
 
                             RowLayout {
                                 Layout.fillWidth: true
-                                ToolButton {
-                                    text: "‹"
-                                    font.pixelSize: 20
-                                    implicitWidth: 38
-                                    onClicked: CalorieTrackerModel.shiftMonth(-1)
+                                Rectangle {
+                                    width: 36
+                                    height: 36
+                                    radius: 9
+                                    color: prevMonthMouse.pressed ? ThemeManager.surfaceMutedColor : ThemeManager.surfaceSubtleColor
+                                    border.color: ThemeManager.borderColor
+                                    border.width: 1
+
+                                    AppIcon {
+                                        anchors.centerIn: parent
+                                        width: 17
+                                        height: 17
+                                        name: "chevron-left"
+                                        color: ThemeManager.textPrimaryColor
+                                    }
+
+                                    MouseArea {
+                                        id: prevMonthMouse
+                                        anchors.fill: parent
+                                        cursorShape: Qt.PointingHandCursor
+                                        onClicked: CalorieTrackerModel.shiftMonth(-1)
+                                    }
                                 }
                                 Label {
                                     Layout.fillWidth: true
@@ -993,11 +1160,28 @@ ApplicationWindow {
                                     color: ThemeManager.textPrimaryColor
                                     elide: Text.ElideRight
                                 }
-                                ToolButton {
-                                    text: "›"
-                                    font.pixelSize: 20
-                                    implicitWidth: 38
-                                    onClicked: CalorieTrackerModel.shiftMonth(1)
+                                Rectangle {
+                                    width: 36
+                                    height: 36
+                                    radius: 9
+                                    color: nextMonthMouse.pressed ? ThemeManager.surfaceMutedColor : ThemeManager.surfaceSubtleColor
+                                    border.color: ThemeManager.borderColor
+                                    border.width: 1
+
+                                    AppIcon {
+                                        anchors.centerIn: parent
+                                        width: 17
+                                        height: 17
+                                        name: "chevron-right"
+                                        color: ThemeManager.textPrimaryColor
+                                    }
+
+                                    MouseArea {
+                                        id: nextMonthMouse
+                                        anchors.fill: parent
+                                        cursorShape: Qt.PointingHandCursor
+                                        onClicked: CalorieTrackerModel.shiftMonth(1)
+                                    }
                                 }
                             }
 
@@ -1119,180 +1303,648 @@ ApplicationWindow {
         }
     }
 
-    // ===================== SETTINGS DIALOG =====================
-    Dialog {
-        id: settingsDialog
-        title: qsTr("CalorieLink Settings")
+    // ===================== SETTINGS POPUP (Clean, Tabbed & Scrollable) =====================
+    Popup {
+        id: settingsPopup
+        parent: Overlay.overlay
+        x: Math.round((window.width - width) / 2)
+        y: Math.round((window.height - height) / 2)
+        width: Math.min(window.width - 20, 460)
+        height: Math.min(window.height - 28, 560)
+        padding: 0
         modal: true
-        anchors.centerIn: parent
-        width: Math.min(window.width - 24, 460)
-        height: Math.min(settingsCol.implicitHeight + 130, window.height - 32)
-        standardButtons: Dialog.Close
+        focus: true
+        closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
 
-        contentItem: ScrollView {
-            id: settingsScroll
-            clip: true
-            contentWidth: availableWidth
-            ScrollBar.horizontal.policy: ScrollBar.AlwaysOff
+        Overlay.modal: Rectangle {
+            color: "#80000000"
+        }
 
-            ColumnLayout {
-                id: settingsCol
-                width: settingsScroll.availableWidth
-                spacing: 12
+        background: Rectangle {
+            radius: 18
+            color: ThemeManager.surfaceColor
+            border.color: ThemeManager.borderStrongColor
+            border.width: 1
+        }
 
-                Label {
-                    text: qsTr("Theme Mode")
-                    font.pixelSize: 13
-                    font.weight: Font.DemiBold
-                    color: ThemeManager.textPrimaryColor
-                }
+        contentItem: ColumnLayout {
+            anchors.fill: parent
+            spacing: 0
 
-                RowLayout {
-                    Layout.fillWidth: true
-                    spacing: 6
-                    Repeater {
-                        model: [
-                            { id: "system", label: qsTr("System") },
-                            { id: "light", label: qsTr("Light") },
-                            { id: "dark", label: qsTr("Dark") }
-                        ]
-                        delegate: Button {
-                            required property var modelData
-                            Layout.fillWidth: true
-                            leftPadding: 6
-                            rightPadding: 6
-                            font.pixelSize: 12
-                            text: modelData.label
-                            highlighted: ThemeManager.themeMode === modelData.id
-                            onClicked: ThemeManager.themeMode = modelData.id
-                        }
-                    }
-                }
-
-                Label {
-                    text: qsTr("Accent Color")
-                    font.pixelSize: 13
-                    font.weight: Font.DemiBold
-                    color: ThemeManager.textPrimaryColor
-                }
-
-                Flow {
-                    Layout.fillWidth: true
-                    spacing: 6
-                    Repeater {
-                        model: [
-                            { id: "system", label: qsTr("System") },
-                            { id: "cobalt", label: qsTr("Cobalt") },
-                            { id: "teal", label: qsTr("Deep Teal") },
-                            { id: "sage", label: qsTr("Pine Sage") },
-                            { id: "indigo", label: qsTr("Slate Indigo") }
-                        ]
-                        delegate: Button {
-                            required property var modelData
-                            font.pixelSize: 12
-                            leftPadding: 10
-                            rightPadding: 10
-                            text: modelData.label
-                            highlighted: ThemeManager.accentId === modelData.id
-                            onClicked: ThemeManager.accentId = modelData.id
-                        }
-                    }
-                }
-
-                Label {
-                    text: qsTr("Daily Goals (Ring Max Values)")
-                    font.pixelSize: 13
-                    font.weight: Font.DemiBold
-                    color: ThemeManager.textPrimaryColor
-                }
+            // Fixed Header
+            Item {
+                Layout.fillWidth: true
+                Layout.preferredHeight: 54
 
                 RowLayout {
-                    Layout.fillWidth: true
+                    anchors.fill: parent
+                    anchors.leftMargin: 18
+                    anchors.rightMargin: 12
                     spacing: 10
-                    ColumnLayout {
-                        Layout.fillWidth: true
-                        Layout.minimumWidth: 0
-                        Label {
-                            text: qsTr("Calories (kcal)")
-                            font.pixelSize: 11
-                            color: ThemeManager.textSecondaryColor
-                        }
-                        TextField {
-                            id: calorieGoalField
-                            Layout.fillWidth: true
-                            Layout.minimumWidth: 0
-                            inputMethodHints: Qt.ImhDigitsOnly
-                        }
-                    }
-                    ColumnLayout {
-                        Layout.fillWidth: true
-                        Layout.minimumWidth: 0
-                        Label {
-                            text: qsTr("Protein (g)")
-                            font.pixelSize: 11
-                            color: ThemeManager.textSecondaryColor
-                        }
-                        TextField {
-                            id: proteinGoalField
-                            Layout.fillWidth: true
-                            Layout.minimumWidth: 0
-                            inputMethodHints: Qt.ImhDigitsOnly
-                        }
-                    }
-                }
 
-                Button {
-                    Layout.fillWidth: true
-                    text: qsTr("Save Daily Goals")
-                    highlighted: true
-                    onClicked: {
-                        var c = parseInt(calorieGoalField.text)
-                        var p = parseInt(proteinGoalField.text)
-                        if (!isNaN(c) && !isNaN(p)) {
-                            CalorieTrackerModel.setGoals(c, p)
+                    AppIcon {
+                        width: 18
+                        height: 18
+                        name: "settings"
+                        color: ThemeManager.accentColor
+                    }
+
+                    Label {
+                        Layout.fillWidth: true
+                        text: qsTr("Settings")
+                        font.pixelSize: 16
+                        font.bold: true
+                        color: ThemeManager.textPrimaryColor
+                    }
+
+                    Rectangle {
+                        width: 34
+                        height: 34
+                        radius: 9
+                        color: closeSetMouse.pressed ? ThemeManager.surfaceMutedColor : "transparent"
+
+                        AppIcon {
+                            anchors.centerIn: parent
+                            width: 17
+                            height: 17
+                            name: "close"
+                            color: ThemeManager.textSecondaryColor
+                        }
+
+                        MouseArea {
+                            id: closeSetMouse
+                            anchors.fill: parent
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: settingsPopup.close()
                         }
                     }
                 }
 
                 Rectangle {
-                    Layout.fillWidth: true
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.bottom: parent.bottom
+                    height: 1
+                    color: ThemeManager.borderColor
+                }
+            }
+
+            // Tab Strip (Appearance | Goals | Demo | About)
+            Item {
+                Layout.fillWidth: true
+                Layout.preferredHeight: 44
+
+                RowLayout {
+                    anchors.fill: parent
+                    anchors.leftMargin: 10
+                    anchors.rightMargin: 10
+                    spacing: 2
+
+                    Repeater {
+                        model: [
+                            { label: qsTr("Appearance"), idx: 0 },
+                            { label: qsTr("Goals"), idx: 1 },
+                            { label: qsTr("Demo"), idx: 2 },
+                            { label: qsTr("About"), idx: 3 }
+                        ]
+                        delegate: Item {
+                            required property var modelData
+                            readonly property bool active: window.settingsTabIndex === modelData.idx
+                            Layout.fillWidth: true
+                            Layout.fillHeight: true
+
+                            Label {
+                                anchors.centerIn: parent
+                                text: modelData.label
+                                font.pixelSize: 12
+                                font.weight: active ? Font.Bold : Font.Medium
+                                color: active ? ThemeManager.accentColor : ThemeManager.textSecondaryColor
+                            }
+
+                            Rectangle {
+                                visible: active
+                                anchors.left: parent.left
+                                anchors.right: parent.right
+                                anchors.bottom: parent.bottom
+                                anchors.leftMargin: 6
+                                anchors.rightMargin: 6
+                                height: 2.5
+                                radius: 1.5
+                                color: ThemeManager.accentColor
+                            }
+
+                            MouseArea {
+                                anchors.fill: parent
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: {
+                                    window.settingsTabIndex = modelData.idx
+                                    window.settingsStatusText = ""
+                                    settingsFlick.contentY = 0
+                                }
+                            }
+                        }
+                    }
+                }
+
+                Rectangle {
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.bottom: parent.bottom
+                    height: 1
+                    color: ThemeManager.borderColor
+                }
+            }
+
+            // Scrollable Body
+            Flickable {
+                id: settingsFlick
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                clip: true
+                contentWidth: width
+                contentHeight: settingsBody.implicitHeight + 32
+                boundsBehavior: Flickable.StopAtBounds
+
+                ColumnLayout {
+                    id: settingsBody
+                    width: settingsFlick.width - 32
+                    x: 16
+                    y: 16
+                    spacing: 16
+
+                    // --- Tab 0: Appearance ---
+                    ColumnLayout {
+                        visible: window.settingsTabIndex === 0
+                        Layout.fillWidth: true
+                        spacing: 12
+
+                        ColumnLayout {
+                            Layout.fillWidth: true
+                            spacing: 2
+                            Label {
+                                text: qsTr("Theme Mode")
+                                font.pixelSize: 14
+                                font.bold: true
+                                color: ThemeManager.textPrimaryColor
+                            }
+                            Label {
+                                Layout.fillWidth: true
+                                text: qsTr("Switch light or dark mode independently from your accent color.")
+                                font.pixelSize: 11
+                                color: ThemeManager.textMutedColor
+                                wrapMode: Text.WordWrap
+                            }
+                        }
+
+                        RowLayout {
+                            Layout.fillWidth: true
+                            spacing: 8
+                            Repeater {
+                                model: [
+                                    { id: "system", label: qsTr("System") },
+                                    { id: "light", label: qsTr("Light") },
+                                    { id: "dark", label: qsTr("Dark") }
+                                ]
+                                delegate: Rectangle {
+                                    required property var modelData
+                                    readonly property bool selected: ThemeManager.themeMode === modelData.id
+                                    Layout.fillWidth: true
+                                    implicitHeight: 40
+                                    radius: 10
+                                    color: selected ? ThemeManager.accentTonalColor : ThemeManager.surfaceSubtleColor
+                                    border.color: selected ? ThemeManager.accentColor : ThemeManager.borderColor
+                                    border.width: selected ? 1.5 : 1
+
+                                    Label {
+                                        anchors.centerIn: parent
+                                        text: modelData.label
+                                        font.pixelSize: 12
+                                        font.weight: selected ? Font.Bold : Font.Medium
+                                        color: selected ? ThemeManager.accentColor : ThemeManager.textSecondaryColor
+                                    }
+
+                                    MouseArea {
+                                        anchors.fill: parent
+                                        cursorShape: Qt.PointingHandCursor
+                                        onClicked: ThemeManager.themeMode = modelData.id
+                                    }
+                                }
+                            }
+                        }
+
+                        Rectangle {
+                            Layout.fillWidth: true
+                            height: 1
+                            color: ThemeManager.borderColor
+                        }
+
+                        ColumnLayout {
+                            Layout.fillWidth: true
+                            spacing: 2
+                            Label {
+                                text: qsTr("Accent Color")
+                                font.pixelSize: 14
+                                font.bold: true
+                                color: ThemeManager.textPrimaryColor
+                            }
+                            Label {
+                                Layout.fillWidth: true
+                                text: qsTr("Tints surfaces, borders, and progress rings.")
+                                font.pixelSize: 11
+                                color: ThemeManager.textMutedColor
+                                wrapMode: Text.WordWrap
+                            }
+                        }
+
+                        GridLayout {
+                            Layout.fillWidth: true
+                            columns: 2
+                            columnSpacing: 8
+                            rowSpacing: 8
+
+                            Repeater {
+                                model: [
+                                    { id: "system", label: qsTr("System Accent"), swatch: "#64748B", span: 2 },
+                                    { id: "cobalt", label: qsTr("Cobalt"), swatch: "#2563EB", span: 1 },
+                                    { id: "teal", label: qsTr("Deep Teal"), swatch: "#0F766E", span: 1 },
+                                    { id: "sage", label: qsTr("Pine Sage"), swatch: "#147A39", span: 1 },
+                                    { id: "indigo", label: qsTr("Slate Indigo"), swatch: "#4F46E5", span: 1 }
+                                ]
+                                delegate: Rectangle {
+                                    required property var modelData
+                                    readonly property bool selected: ThemeManager.accentId === modelData.id
+                                    Layout.fillWidth: true
+                                    Layout.columnSpan: modelData.span
+                                    implicitHeight: 42
+                                    radius: 10
+                                    color: selected ? ThemeManager.accentTonalColor : ThemeManager.surfaceSubtleColor
+                                    border.color: selected ? ThemeManager.accentColor : ThemeManager.borderColor
+                                    border.width: selected ? 1.5 : 1
+
+                                    Row {
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        anchors.left: parent.left
+                                        anchors.leftMargin: 12
+                                        spacing: 8
+
+                                        Rectangle {
+                                            width: 14
+                                            height: 14
+                                            radius: 7
+                                            color: modelData.swatch
+                                            anchors.verticalCenter: parent.verticalCenter
+                                            border.color: "#33000000"
+                                            border.width: 1
+                                        }
+
+                                        Label {
+                                            text: modelData.label
+                                            font.pixelSize: 12
+                                            font.weight: selected ? Font.Bold : Font.Medium
+                                            color: selected ? ThemeManager.accentColor : ThemeManager.textPrimaryColor
+                                            anchors.verticalCenter: parent.verticalCenter
+                                        }
+                                    }
+
+                                    MouseArea {
+                                        anchors.fill: parent
+                                        cursorShape: Qt.PointingHandCursor
+                                        onClicked: ThemeManager.accentId = modelData.id
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    // --- Tab 1: Daily Goals ---
+                    ColumnLayout {
+                        visible: window.settingsTabIndex === 1
+                        Layout.fillWidth: true
+                        spacing: 12
+
+                        ColumnLayout {
+                            Layout.fillWidth: true
+                            spacing: 2
+                            Label {
+                                text: qsTr("Daily Targets")
+                                font.pixelSize: 14
+                                font.bold: true
+                                color: ThemeManager.textPrimaryColor
+                            }
+                            Label {
+                                Layout.fillWidth: true
+                                text: qsTr("These values set the maximum scale for the calorie and protein rings on Home and History.")
+                                font.pixelSize: 11
+                                color: ThemeManager.textMutedColor
+                                wrapMode: Text.WordWrap
+                            }
+                        }
+
+                        Rectangle {
+                            visible: window.settingsStatusText.length > 0
+                            Layout.fillWidth: true
+                            radius: 9
+                            color: window.settingsStatusError ? "#22DC2626" : ThemeManager.accentTonalColor
+                            border.color: window.settingsStatusError ? ThemeManager.dangerColor : ThemeManager.accentBorderColor
+                            border.width: 1
+                            implicitHeight: statusLbl.implicitHeight + 16
+
+                            Label {
+                                id: statusLbl
+                                anchors.left: parent.left
+                                anchors.right: parent.right
+                                anchors.verticalCenter: parent.verticalCenter
+                                anchors.margins: 10
+                                text: window.settingsStatusText
+                                font.pixelSize: 12
+                                font.weight: Font.Medium
+                                color: window.settingsStatusError ? ThemeManager.dangerColor : ThemeManager.accentColor
+                                wrapMode: Text.WordWrap
+                            }
+                        }
+
+                        RowLayout {
+                            Layout.fillWidth: true
+                            spacing: 10
+
+                            ColumnLayout {
+                                Layout.fillWidth: true
+                                Layout.minimumWidth: 0
+                                spacing: 4
+                                Label {
+                                    text: qsTr("Calories (kcal)")
+                                    font.pixelSize: 12
+                                    font.weight: Font.Medium
+                                    color: ThemeManager.textSecondaryColor
+                                }
+                                TextField {
+                                    id: calorieGoalField
+                                    Layout.fillWidth: true
+                                    Layout.minimumWidth: 0
+                                    inputMethodHints: Qt.ImhDigitsOnly
+                                    placeholderText: "2200"
+                                }
+                            }
+
+                            ColumnLayout {
+                                Layout.fillWidth: true
+                                Layout.minimumWidth: 0
+                                spacing: 4
+                                Label {
+                                    text: qsTr("Protein (g)")
+                                    font.pixelSize: 12
+                                    font.weight: Font.Medium
+                                    color: ThemeManager.textSecondaryColor
+                                }
+                                TextField {
+                                    id: proteinGoalField
+                                    Layout.fillWidth: true
+                                    Layout.minimumWidth: 0
+                                    inputMethodHints: Qt.ImhDigitsOnly
+                                    placeholderText: "120"
+                                }
+                            }
+                        }
+
+                        Rectangle {
+                            Layout.fillWidth: true
+                            implicitHeight: 42
+                            radius: 10
+                            color: saveGoalsMouse.pressed ? ThemeManager.accentPressedColor : ThemeManager.accentColor
+
+                            Label {
+                                anchors.centerIn: parent
+                                text: qsTr("Save Daily Goals")
+                                font.pixelSize: 13
+                                font.bold: true
+                                color: ThemeManager.onAccentColor
+                            }
+
+                            MouseArea {
+                                id: saveGoalsMouse
+                                anchors.fill: parent
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: {
+                                    var c = parseInt(calorieGoalField.text)
+                                    var p = parseInt(proteinGoalField.text)
+                                    if (isNaN(c) || c < 800 || c > 8000) {
+                                        window.settingsStatusError = true
+                                        window.settingsStatusText = qsTr("Calories must be between 800 and 8,000 kcal.")
+                                        return
+                                    }
+                                    if (isNaN(p) || p < 20 || p > 400) {
+                                        window.settingsStatusError = true
+                                        window.settingsStatusText = qsTr("Protein must be between 20g and 400g.")
+                                        return
+                                    }
+                                    CalorieTrackerModel.setGoals(c, p)
+                                    window.settingsStatusError = false
+                                    window.settingsStatusText = qsTr("Daily goals saved (%1 kcal · %2g protein).").arg(c).arg(p)
+                                }
+                            }
+                        }
+                    }
+
+                    // --- Tab 2: Demo Data ---
+                    ColumnLayout {
+                        visible: window.settingsTabIndex === 2
+                        Layout.fillWidth: true
+                        spacing: 12
+
+                        ColumnLayout {
+                            Layout.fillWidth: true
+                            spacing: 2
+                            Label {
+                                text: qsTr("Demo Mode & Sample Data")
+                                font.pixelSize: 14
+                                font.bold: true
+                                color: ThemeManager.textPrimaryColor
+                            }
+                            Label {
+                                Layout.fillWidth: true
+                                text: qsTr("Sample South Indian, KFC, Coca-Cola, and Pepsi meals appear on first launch. Adding your first real meal clears all demo entries automatically.")
+                                font.pixelSize: 11
+                                color: ThemeManager.textMutedColor
+                                wrapMode: Text.WordWrap
+                            }
+                        }
+
+                        Rectangle {
+                            Layout.fillWidth: true
+                            radius: 12
+                            color: ThemeManager.surfaceSubtleColor
+                            border.color: ThemeManager.borderColor
+                            border.width: 1
+                            implicitHeight: demoCardCol.implicitHeight + 24
+
+                            ColumnLayout {
+                                id: demoCardCol
+                                anchors.left: parent.left
+                                anchors.right: parent.right
+                                anchors.top: parent.top
+                                anchors.margins: 12
+                                spacing: 10
+
+                                Label {
+                                    Layout.fillWidth: true
+                                    text: CalorieTrackerModel.demoMode
+                                          ? qsTr("Demo data is currently enabled")
+                                          : qsTr("Demo data is disabled")
+                                    font.pixelSize: 13
+                                    font.bold: true
+                                    color: ThemeManager.textPrimaryColor
+                                    wrapMode: Text.WordWrap
+                                }
+
+                                Label {
+                                    Layout.fillWidth: true
+                                    text: CalorieTrackerModel.demoMode
+                                          ? qsTr("Disable demo mode to remove all sample meals and start fresh.")
+                                          : qsTr("Enable sample month data anytime to preview filled calorie and protein rings.")
+                                    font.pixelSize: 11
+                                    color: ThemeManager.textSecondaryColor
+                                    wrapMode: Text.WordWrap
+                                }
+
+                                Rectangle {
+                                    Layout.fillWidth: true
+                                    implicitHeight: 40
+                                    radius: 10
+                                    color: CalorieTrackerModel.demoMode ? ThemeManager.dangerColor : ThemeManager.accentTonalColor
+                                    border.color: CalorieTrackerModel.demoMode ? ThemeManager.dangerColor : ThemeManager.accentBorderColor
+                                    border.width: 1
+
+                                    Row {
+                                        anchors.centerIn: parent
+                                        spacing: 6
+
+                                        AppIcon {
+                                            width: 15
+                                            height: 15
+                                            name: CalorieTrackerModel.demoMode ? "demo-off" : "demo"
+                                            color: CalorieTrackerModel.demoMode ? "#FFFFFF" : ThemeManager.accentColor
+                                            anchors.verticalCenter: parent.verticalCenter
+                                        }
+
+                                        Label {
+                                            text: CalorieTrackerModel.demoMode ? qsTr("Disable Demo Data") : qsTr("Enable Demo Data")
+                                            font.pixelSize: 12
+                                            font.bold: true
+                                            color: CalorieTrackerModel.demoMode ? "#FFFFFF" : ThemeManager.accentColor
+                                            anchors.verticalCenter: parent.verticalCenter
+                                        }
+                                    }
+
+                                    MouseArea {
+                                        anchors.fill: parent
+                                        cursorShape: Qt.PointingHandCursor
+                                        onClicked: {
+                                            if (CalorieTrackerModel.demoMode) {
+                                                CalorieTrackerModel.disableDemo()
+                                            } else {
+                                                CalorieTrackerModel.enableDemo()
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    // --- Tab 3: About ---
+                    ColumnLayout {
+                        visible: window.settingsTabIndex === 3
+                        Layout.fillWidth: true
+                        spacing: 12
+
+                        Label {
+                            text: qsTr("CalorieLink")
+                            font.pixelSize: 15
+                            font.bold: true
+                            color: ThemeManager.textPrimaryColor
+                        }
+
+                        Label {
+                            Layout.fillWidth: true
+                            text: qsTr("Personal calorie and protein tracker with South Indian dishes, KFC fast food, Coca-Cola, Pepsi, and a full-month ring history calendar.")
+                            font.pixelSize: 12
+                            color: ThemeManager.textSecondaryColor
+                            wrapMode: Text.WordWrap
+                        }
+
+                        Rectangle {
+                            Layout.fillWidth: true
+                            radius: 12
+                            color: ThemeManager.surfaceSubtleColor
+                            border.color: ThemeManager.borderColor
+                            border.width: 1
+                            implicitHeight: privacyCol.implicitHeight + 24
+
+                            ColumnLayout {
+                                id: privacyCol
+                                anchors.left: parent.left
+                                anchors.right: parent.right
+                                anchors.top: parent.top
+                                anchors.margins: 12
+                                spacing: 4
+
+                                Label {
+                                    text: qsTr("Local-Only Privacy")
+                                    font.pixelSize: 12
+                                    font.bold: true
+                                    color: ThemeManager.textPrimaryColor
+                                }
+
+                                Label {
+                                    Layout.fillWidth: true
+                                    text: qsTr("All meal logs, goals, and theme preferences are stored locally on your device.")
+                                    font.pixelSize: 11
+                                    color: ThemeManager.textSecondaryColor
+                                    wrapMode: Text.WordWrap
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Fixed Footer
+            Item {
+                Layout.fillWidth: true
+                Layout.preferredHeight: 54
+
+                Rectangle {
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.top: parent.top
                     height: 1
                     color: ThemeManager.borderColor
                 }
 
-                RowLayout {
-                    Layout.fillWidth: true
-                    spacing: 10
-                    ColumnLayout {
-                        Layout.fillWidth: true
-                        Layout.minimumWidth: 0
-                        spacing: 2
-                        Label {
-                            text: qsTr("Demo Data")
-                            font.pixelSize: 13
-                            font.weight: Font.DemiBold
-                            color: ThemeManager.textPrimaryColor
-                        }
-                        Label {
-                            Layout.fillWidth: true
-                            text: CalorieTrackerModel.demoMode
-                                  ? qsTr("Sample data is active")
-                                  : qsTr("Demo mode disabled")
-                            font.pixelSize: 11
-                            color: ThemeManager.textSecondaryColor
-                            wrapMode: Text.WordWrap
-                        }
+                Rectangle {
+                    anchors.right: parent.right
+                    anchors.rightMargin: 16
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 84
+                    height: 36
+                    radius: 9
+                    color: doneBtnMouse.pressed ? ThemeManager.surfaceMutedColor : ThemeManager.surfaceSubtleColor
+                    border.color: ThemeManager.borderColor
+                    border.width: 1
+
+                    Label {
+                        anchors.centerIn: parent
+                        text: qsTr("Done")
+                        font.pixelSize: 13
+                        font.weight: Font.DemiBold
+                        color: ThemeManager.textPrimaryColor
                     }
-                    Button {
-                        font.pixelSize: 12
-                        text: CalorieTrackerModel.demoMode ? qsTr("Disable Demo") : qsTr("Enable Demo")
-                        onClicked: {
-                            if (CalorieTrackerModel.demoMode) {
-                                CalorieTrackerModel.disableDemo()
-                            } else {
-                                CalorieTrackerModel.enableDemo()
-                            }
-                        }
+
+                    MouseArea {
+                        id: doneBtnMouse
+                        anchors.fill: parent
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: settingsPopup.close()
                     }
                 }
             }
