@@ -247,7 +247,7 @@ export default function App() {
                 transform="rotate(-90 32 32)"
               />
             </svg>
-            <span className={showHeaderDemoButton ? 'hidden min-[410px]:inline' : 'inline'}>
+            <span className={showHeaderDemoButton ? 'hidden min-[440px]:inline' : 'inline'}>
               CalorieLink
             </span>
           </button>
@@ -331,10 +331,9 @@ export default function App() {
                 onClick={handleDisableDemo}
                 aria-label="Disable demo mode and remove sample data"
                 title="Remove sample demo data"
-                className="inline-flex items-center gap-1.5 px-2 sm:px-3 py-2 rounded-xl border border-[var(--fl-accent-border)] bg-[var(--fl-accent-tonal)] text-[var(--fl-accent)] hover:bg-[var(--fl-accent)] hover:text-[var(--fl-on-accent)] text-xs font-semibold transition-colors whitespace-nowrap shrink-0 min-h-[36px] sm:min-h-[40px]"
+                className="inline-flex items-center justify-center gap-1.5 w-9 h-9 sm:w-auto sm:h-10 sm:px-3 rounded-xl border border-[var(--fl-accent-border)] bg-[var(--fl-accent-tonal)] text-[var(--fl-accent)] hover:bg-[var(--fl-accent)] hover:text-[var(--fl-on-accent)] text-xs font-semibold transition-colors whitespace-nowrap shrink-0"
               >
                 <FlaskConicalOff className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                <span className="hidden min-[360px]:inline sm:hidden">No Demo</span>
                 <span className="hidden sm:inline">Disable Demo</span>
               </button>
             )}
@@ -357,10 +356,11 @@ export default function App() {
               type="button"
               onClick={() => openSettings('appearance')}
               aria-label="Open settings"
-              className="hidden sm:inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-[var(--fl-border)] bg-[var(--fl-surface-subtle)] text-xs font-semibold text-[var(--fl-text-primary)] hover:bg-[var(--fl-surface-muted)] transition-colors whitespace-nowrap shrink-0 min-h-[40px]"
+              title="Settings"
+              className="w-9 h-9 sm:w-auto sm:h-10 sm:px-3.5 inline-flex items-center justify-center gap-2 rounded-xl border border-[var(--fl-border)] bg-[var(--fl-surface-subtle)] text-xs font-semibold text-[var(--fl-text-primary)] hover:bg-[var(--fl-surface-muted)] transition-colors whitespace-nowrap shrink-0"
             >
               <Settings className="w-4 h-4" aria-hidden="true" />
-              Settings
+              <span className="hidden sm:inline">Settings</span>
             </button>
           </div>
         </div>
@@ -521,7 +521,7 @@ export default function App() {
         aria-label="Mobile navigation"
         className="md:hidden fixed bottom-0 left-0 right-0 z-40 border-t border-[var(--fl-border)] bg-[var(--fl-surface)]/95 backdrop-blur-md"
       >
-        <div className="grid grid-cols-3 h-[60px] max-w-md mx-auto">
+        <div className="grid grid-cols-2 h-[60px] max-w-md mx-auto">
           <button
             type="button"
             onClick={() => setPrimaryView('home')}
@@ -571,31 +571,6 @@ export default function App() {
               }`}
             >
               History
-            </span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => openSettings('appearance')}
-            className="flex flex-col items-center justify-center gap-0.5"
-          >
-            <span
-              className={`px-4 py-1 rounded-full transition-colors ${
-                settingsOpen
-                  ? 'bg-[var(--fl-accent-tonal)] text-[var(--fl-accent)]'
-                  : 'text-[var(--fl-text-muted)]'
-              }`}
-            >
-              <Settings className="w-5 h-5" aria-hidden="true" />
-            </span>
-            <span
-              className={`text-[11px] font-semibold ${
-                settingsOpen
-                  ? 'text-[var(--fl-accent)]'
-                  : 'text-[var(--fl-text-muted)]'
-              }`}
-            >
-              Settings
             </span>
           </button>
         </div>
