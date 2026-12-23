@@ -15,15 +15,11 @@ ApplicationWindow {
 
     property string currentNav: "home" // "home" | "history"
     property string homeTab: "overview" // "overview" | "add"
-    readonly property bool isCompact: width < 680
-    readonly property int selectedDayNumber: {
-        var parts = CalorieTrackerModel.selectedDateKey.split("-");
-        return parts.length === 3 ? parseInt(parts[2], 10) : 1;
-    }
+    readonly property bool isCompact: width < 768
 
     // ===== TOP HEADER =====
     header: Rectangle {
-        height: 60
+        height: window.isCompact ? 56 : 60
         color: ThemeManager.surfaceColor
 
         Rectangle {
@@ -36,19 +32,21 @@ ApplicationWindow {
 
         RowLayout {
             anchors.fill: parent
-            anchors.leftMargin: window.isCompact ? 12 : 24
-            anchors.rightMargin: window.isCompact ? 12 : 24
+            anchors.leftMargin: window.isCompact ? 10 : 24
+            anchors.rightMargin: window.isCompact ? 10 : 24
             spacing: window.isCompact ? 6 : 14
 
             // Brand
             RowLayout {
-                spacing: window.isCompact ? 7 : 10
+                spacing: window.isCompact ? 6 : 10
                 Layout.fillWidth: window.isCompact && window.currentNav !== "home"
                 Layout.minimumWidth: 0
 
                 Rectangle {
                     implicitWidth: window.isCompact ? 32 : 36
                     implicitHeight: window.isCompact ? 32 : 36
+                    Layout.preferredWidth: implicitWidth
+                    Layout.preferredHeight: implicitHeight
                     radius: 9
                     color: ThemeManager.accentTonalColor
                     border.color: ThemeManager.accentBorderColor
@@ -72,7 +70,10 @@ ApplicationWindow {
                 }
 
                 ColumnLayout {
-                    visible: !window.isCompact || (!CalorieTrackerModel.showHeaderDemoButton && window.width >= 360) || (window.width >= 430)
+                    visible: !window.isCompact
+                             || window.currentNav !== "home"
+                             || (!CalorieTrackerModel.showHeaderDemoButton && window.width >= 380)
+                             || (window.width >= 460)
                     Layout.fillWidth: window.isCompact && window.currentNav !== "home"
                     Layout.minimumWidth: 0
                     spacing: 0
@@ -102,9 +103,13 @@ ApplicationWindow {
             }
 
             Rectangle {
+                id: compactDateBox
                 visible: window.isCompact && window.currentNav === "home"
-                implicitHeight: 34
-                implicitWidth: compactDateRow.implicitWidth + 6
+                implicitHeight: 36
+                implicitWidth: compactDateRow.implicitWidth + 8
+                Layout.preferredHeight: 36
+                Layout.preferredWidth: compactDateRow.implicitWidth + 8
+                Layout.minimumWidth: 96
                 radius: 10
                 color: ThemeManager.surfaceSubtleColor
                 border.color: ThemeManager.borderColor
@@ -118,23 +123,38 @@ ApplicationWindow {
                     Rectangle {
                         implicitWidth: 28
                         implicitHeight: 28
+                        Layout.preferredWidth: 28
+                        Layout.preferredHeight: 28
                         radius: 7
                         color: prevCompactDay.pressed ? ThemeManager.surfaceMutedColor : "transparent"
-                        AppIcon { anchors.centerIn: parent; name: "chevron-left"; implicitWidth: 15; implicitHeight: 15; color: ThemeManager.textPrimaryColor }
-                        MouseArea { id: prevCompactDay; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: CalorieTrackerModel.shiftDay(-1) }
+                        AppIcon {
+                            anchors.centerIn: parent
+                            name: "chevron-left"
+                            width: 16
+                            height: 16
+                            color: ThemeManager.textPrimaryColor
+                        }
+                        MouseArea {
+                            id: prevCompactDay
+                            anchors.fill: parent
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: CalorieTrackerModel.shiftDay(-1)
+                        }
                     }
 
                     Rectangle {
-                        implicitWidth: Math.max(28, compactDayNum.implicitWidth + 10)
+                        implicitWidth: Math.max(30, compactDayNum.implicitWidth + 10)
                         implicitHeight: 28
+                        Layout.preferredWidth: implicitWidth
+                        Layout.preferredHeight: 28
                         radius: 7
                         color: CalorieTrackerModel.isTodaySelected ? "transparent" : ThemeManager.accentTonalColor
 
                         Text {
                             id: compactDayNum
                             anchors.centerIn: parent
-                            text: String(window.selectedDayNumber)
-                            font.pixelSize: 13
+                            text: String(CalorieTrackerModel.selectedDayNumber)
+                            font.pixelSize: 14
                             font.bold: true
                             color: CalorieTrackerModel.isTodaySelected ? ThemeManager.accentColor : ThemeManager.textPrimaryColor
                         }
@@ -153,10 +173,23 @@ ApplicationWindow {
                     Rectangle {
                         implicitWidth: 28
                         implicitHeight: 28
+                        Layout.preferredWidth: 28
+                        Layout.preferredHeight: 28
                         radius: 7
                         color: nextCompactDay.pressed ? ThemeManager.surfaceMutedColor : "transparent"
-                        AppIcon { anchors.centerIn: parent; name: "chevron-right"; implicitWidth: 15; implicitHeight: 15; color: ThemeManager.textPrimaryColor }
-                        MouseArea { id: nextCompactDay; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: CalorieTrackerModel.shiftDay(1) }
+                        AppIcon {
+                            anchors.centerIn: parent
+                            name: "chevron-right"
+                            width: 16
+                            height: 16
+                            color: ThemeManager.textPrimaryColor
+                        }
+                        MouseArea {
+                            id: nextCompactDay
+                            anchors.fill: parent
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: CalorieTrackerModel.shiftDay(1)
+                        }
                     }
                 }
             }

@@ -57,6 +57,7 @@ class CalorieTrackerModel : public QObject {
 
     Q_PROPERTY(QString selectedDateKey READ selectedDateKey WRITE setSelectedDateKey NOTIFY dataChanged)
     Q_PROPERTY(QString selectedDateLabel READ selectedDateLabel NOTIFY dataChanged)
+    Q_PROPERTY(int selectedDayNumber READ selectedDayNumber NOTIFY dataChanged)
     Q_PROPERTY(bool isTodaySelected READ isTodaySelected NOTIFY dataChanged)
     Q_PROPERTY(int calorieGoal READ calorieGoal NOTIFY dataChanged)
     Q_PROPERTY(int proteinGoal READ proteinGoal NOTIFY dataChanged)
@@ -88,6 +89,7 @@ public:
     QString selectedDateKey() const { return m_selectedDate.toString(Qt::ISODate); }
     void setSelectedDateKey(const QString &isoDate);
     QString selectedDateLabel() const;
+    int selectedDayNumber() const { return m_selectedDate.day(); }
     bool isTodaySelected() const { return m_selectedDate == QDate::currentDate(); }
 
     int calorieGoal() const { return m_calorieGoal; }
